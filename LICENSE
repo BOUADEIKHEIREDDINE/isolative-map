@@ -21,8 +21,6 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---
-Scope: this licence covers the original code and original artwork in this
-repository (js/, css/, index.html, img/). The data in data/ is offered under
-CC BY 4.0 (see LEGAL.md). vendor/leaflet is (c) Volodymyr Agafonkin and
-contributors, BSD-2-Clause (see vendor/leaflet/LICENSE). Game names and
-trademarks referenced belong to their owners and are NOT licensed by this file.
+Scope: this licence covers the original code in this repository (js/, css/, index.html, tools/, img/icon.svg).
+It does NOT cover tiles/ (map imagery (c) Rockstar Games) or data/gtavi.json (location data from GTAVIMap,
+reused under its author's terms). vendor/leaflet is BSD-2-Clause. Game names and trademarks belong to their owners.

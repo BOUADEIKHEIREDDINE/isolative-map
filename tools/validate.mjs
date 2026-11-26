@@ -1,20 +1,19 @@
-// Validates data/*.json. Usage: node tools/validate.mjs
+// Validates data/gtavi.json. Usage: node tools/validate.mjs
 import { readFileSync } from 'node:fs';
-const meta = JSON.parse(readFileSync(new URL('../data/meta.json', import.meta.url)));
-const { items } = JSON.parse(readFileSync(new URL('../data/items.json', import.meta.url)));
-const cats = new Set(meta.categories.map(c => c.id)), regions = new Set(meta.regions.map(r => r.id)), srcs = new Set(Object.keys(meta.sources));
-const errs = [], ids = new Set();
-for (const it of items) {
-  const e = m => errs.push(`${it.id}: ${m}`);
-  if (!/^[a-z0-9-]+$/.test(it.id)) e('bad id'); if (ids.has(it.id)) e('duplicate id'); ids.add(it.id);
-  if (!cats.has(it.cat)) e('unknown cat ' + it.cat);
-  if (it.region !== null && !regions.has(it.region)) e('unknown region ' + it.region);
-  if (it.region && !['source', 'inferred'].includes(it.regionBasis)) e('region needs regionBasis');
-  if (!srcs.has(it.source)) e('unknown source');
-  if (!['reported', 'verified'].includes(it.status)) e('bad status');
-  if (!it.title || !it.hint) e('missing title/hint');
-  if (it.pos && !(it.pos.x >= 0 && it.pos.x <= 1000 && it.pos.y >= 0 && it.pos.y <= 1000)) e('pos out of range');
-  if (it.precision !== (it.pos ? 'exact' : it.region ? 'region' : 'unplaced')) e('precision inconsistent');
+const d = JSON.parse(readFileSync(new URL('../data/gtavi.json', import.meta.url)));
+const cal = JSON.parse(readFileSync(new URL('../data/calibration.json', import.meta.url)));
+const errs = [], keys = new Set(), W = 5374, H = 7500;
+if (!Array.isArray(d.groups) || !Array.isArray(d.cats) || !Array.isArray(d.markers) || !Array.isArray(d.strings)) errs.push('bad top-level shape');
+d.cats.forEach((c, i) => { if (!(c.g >= 0 && c.g < d.groups.length)) errs.push(`cat ${i} bad group`); if (!c.id || !c.name) errs.push(`cat ${i} missing id/name`); });
+const counts = new Array(d.cats.length).fill(0);
+for (const m of d.markers) {
+  const [c, x, y, key, n, ds] = m;
+  if (!(c >= 0 && c < d.cats.length)) errs.push(`${key}: bad cat`); else counts[c]++;
+  if (!(x >= 0 && x <= W && y >= 0 && y <= H)) errs.push(`${key}: outside map (${x},${y})`);
+  if (keys.has(key)) errs.push(`${key}: duplicate key`); keys.add(key);
+  if (n >= d.strings.length || ds >= d.strings.length) errs.push(`${key}: bad string index`);
 }
-if (errs.length) { console.error(errs.join('\n')); process.exit(1); }
-console.log(`OK — ${items.length} items, ${cats.size} categories`);
+d.cats.forEach((c, i) => { if (c.n !== counts[i]) errs.push(`cat ${c.id}: n=${c.n} but ${counts[i]} markers`); });
+for (const k of ['s', 't', 'ox', 'oy', 'k', 'cropX', 'cropY']) if (typeof cal[k] !== 'number') errs.push('calibration missing ' + k);
+if (errs.length) { console.error(errs.slice(0, 50).join('\n')); console.error(errs.length + ' errors'); process.exit(1); }
+console.log(`OK: ${d.markers.length} markers, ${d.cats.length} categories, ${d.groups.length} groups`);

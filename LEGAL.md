@@ -1,34 +1,30 @@
 # Legal notice
 
-**Isolative Map is an unofficial, non-commercial fan project.** It is not made,
-endorsed, sponsored or approved by Rockstar Games, Inc. or Take-Two Interactive
-Software, Inc. "Grand Theft Auto", "GTA", "Rockstar Games" and in-game names are
-trademarks or copyrighted material of their respective owners. They are used only
-to identify the game this guide describes.
+**Isolative Map is an unofficial, non-commercial fan project.** It is not made, endorsed, sponsored or
+approved by Rockstar Games, Inc. or Take-Two Interactive Software, Inc. "Grand Theft Auto", "GTA",
+"Rockstar Games" and in-game names are trademarks or copyrighted material of their respective owners.
 
-## What this project does to respect rights holders
-- **No game assets.** No map tiles, textures, logos, artwork, audio or extracted
-  game files are hosted. The base map (`tiles/`) is original artwork, generated
-  procedurally by `tools/art/generate.mjs`. It is not traced from the in-game map,
-  and its geography is approximate.
-- **Own-image layer is local only.** A player can load their own screenshot of the
-  in-game map. It is stored in their browser (IndexedDB) and never uploaded.
-- **Own words, credited facts.** Item descriptions are written from scratch. Facts
-  (where an item is) are credited to the guide that reported them, with a link.
-  No text, images or databases are copied from other guides or fan maps.
-- **Non-commercial.** No ads, no sponsorships, no donations, no paid tiers, no tracking.
-  This follows Rockstar's published policy on posting copyrighted material:
-  https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz
-- **No story spoilers.** Contributions revealing major plot points are rejected.
-- **Photos** (if added) must be screenshots the contributor captured personally.
+## Map imagery
+The base map is Rockstar Games' official Leonida map, which Rockstar published as a free download on
+rockstargames.com/VI. It is shown unmodified (cropped to the map frame and cut into tiles), credited to Rockstar Games,
+and used non-commercially, following Rockstar's published policy on posting copyrighted material:
+https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz. Rockstar or Take-Two may ask for removal at
+any time; such a request will be honoured immediately.
+
+## Location data
+Location data comes from GTAVIMap (https://jeanropke.github.io/GTAVIMap/), whose author states the data may be
+reused, subject to the rights of the game's owners. It is credited on the site. GTAVIMap's source code, images
+and screenshots are not used.
+
+## What this project does to stay on the right side
+- No ads, no paid features, no donations, no tracking.
+- No story spoilers beyond what the location data names.
+- No ripped game files are hosted.
 
 ## Takedown / removal requests
-Open an issue at https://github.com/BOUADEIKHEIREDDINE/isolative-map/issues with the
-`removal` label, or use GitHub's DMCA process. Valid requests are honoured
-promptly, without dispute.
+Open an issue at https://github.com/BOUADEIKHEIREDDINE/isolative-map/issues with the `removal` label, or use
+GitHub's DMCA process.
 
 ## Licences
-- Code and original artwork: MIT (see `LICENSE`).
-- Data in `data/`: CC BY 4.0. Attribute "Isolative Map contributors" and keep the
-  per-item source credits.
-- Leaflet: BSD-2-Clause (`vendor/leaflet/LICENSE`).
+- Code: MIT (see `LICENSE`). Map imagery: © Rockstar Games, not covered by this repository's licence.
+- Location data: see GTAVIMap's terms. Leaflet: BSD-2-Clause (`vendor/leaflet/LICENSE`).

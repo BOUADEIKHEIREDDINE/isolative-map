@@ -1,0 +1,11 @@
+{
+ "model": "px = s*(cos(t)*X - sin(t)*Y) + ox - cropX; py = -s*k*(sin(t)*X + cos(t)*Y) + oy - cropY",
+ "s": 0.37559388618144707,
+ "t": 0.003239568587084714,
+ "ox": 4258.6958469342935,
+ "oy": 4224.184694610701,
+ "k": 0.9995184272222245,
+ "cropX": 201,
+ "cropY": 200,
+ "fit": "Fitted by maximising the share of 765 land-only POIs (gas stations, shops) on land in the official poster plus road alignment; 96.3% fall on land."
+}
