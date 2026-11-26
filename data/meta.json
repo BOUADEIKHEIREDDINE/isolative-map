@@ -1,5 +1,6 @@
 {
   "dataVersion": "2026-11-26",
+  "gameTiles": false,
   "sources": {
     "biglead": {
       "name": "The Big Lead — GTA 6 collectibles guide (K. McKeand, 2026-11-18)",
@@ -19,32 +20,32 @@
       "id": "port-gellhorn",
       "name": "Port Gellhorn",
       "anchor": {
-        "x": 200,
-        "y": 210
+        "x": 240,
+        "y": 205
       }
     },
     {
       "id": "mount-kalaga",
       "name": "Mount Kalaga",
       "anchor": {
-        "x": 630,
-        "y": 240
+        "x": 640,
+        "y": 225
       }
     },
     {
       "id": "ambrosia",
       "name": "Ambrosia",
       "anchor": {
-        "x": 705,
-        "y": 428
+        "x": 700,
+        "y": 438
       }
     },
     {
       "id": "grassrivers",
       "name": "Grassrivers",
       "anchor": {
-        "x": 715,
-        "y": 690
+        "x": 720,
+        "y": 725
       }
     },
     {
@@ -52,15 +53,15 @@
       "name": "Vice City",
       "anchor": {
         "x": 880,
-        "y": 790
+        "y": 640
       }
     },
     {
       "id": "leonida-keys",
       "name": "Leonida Keys",
       "anchor": {
-        "x": 690,
-        "y": 895
+        "x": 660,
+        "y": 890
       }
     }
   ],

@@ -8,8 +8,9 @@ to identify the game this guide describes.
 
 ## What this project does to respect rights holders
 - **No game assets.** No map tiles, textures, logos, artwork, audio or extracted
-  game files are hosted. The base map (`img/leonida-schematic.svg`) is original
-  schematic artwork, not traced from the in-game map, and is not to scale.
+  game files are hosted. The base map (`tiles/`) is original artwork, generated
+  procedurally by `tools/art/generate.mjs`. It is not traced from the in-game map,
+  and its geography is approximate.
 - **Own-image layer is local only.** A player can load their own screenshot of the
   in-game map. It is stored in their browser (IndexedDB) and never uploaded.
 - **Own words, credited facts.** Item descriptions are written from scratch. Facts

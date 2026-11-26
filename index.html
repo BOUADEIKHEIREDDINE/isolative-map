@@ -5,35 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Isolative Map — unofficial GTA VI companion map</title>
 <meta name="description" content="Free, unofficial, fan-made companion map for Grand Theft Auto VI: collectibles, anomalies, easter eggs, unique cars — with filters, search and progress tracking. Not affiliated with Rockstar Games.">
-<meta name="theme-color" content="#0b1620">
+<meta name="theme-color" content="#07121b">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="tiles/1/0/0.webp" as="image">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
+<body class="booting">
+<div id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <img src="img/icon.svg" alt="" width="72" height="72" class="splash-logo">
+    <div class="splash-title"><b>Isolative</b>Map</div>
+    <div class="splash-sub">Unofficial companion map · Leonida</div>
+    <div class="splash-bar"><i id="splash-bar"></i></div>
+  </div>
+</div>
+
 <header class="topbar">
-  <button class="icon-btn only-mobile" id="btn-sidebar" aria-label="Toggle filters">☰</button>
+  <button class="icon-btn only-mobile" id="btn-sidebar" aria-label="Toggle filters"><svg viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>
   <a class="brand" href="./" aria-label="Isolative Map home">
-    <img src="img/icon.svg" alt="" width="26" height="26">
+    <img src="img/icon.svg" alt="" width="28" height="28">
     <span><b>Isolative</b>Map <small>unofficial · GTA VI</small></span>
   </a>
   <div class="search">
-    <input id="search" type="search" placeholder="Search items, areas, card sets…  ( / )" autocomplete="off" aria-label="Search">
+    <svg class="search-ico" viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+    <input id="search" type="search" placeholder="Search items, areas, card sets…" autocomplete="off" aria-label="Search" spellcheck="false">
+    <kbd>/</kbd>
     <div id="search-results" class="search-results" role="listbox" hidden></div>
   </div>
-  <div class="progress" title="Your progress across listed items">
-    <svg viewBox="0 0 36 36" width="34" height="34"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring" id="ring"/></svg>
+  <button class="progress" id="btn-stats" title="Your progress">
+    <svg viewBox="0 0 36 36" width="36" height="36"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring" id="ring"/></svg>
     <span id="progress-text">0%</span>
-  </div>
-  <button class="icon-btn" id="btn-layers" aria-label="Map layers" title="Map layers">◧</button>
-  <button class="icon-btn" id="btn-settings" aria-label="Settings" title="Settings">⚙</button>
-  <button class="icon-btn" id="btn-about" aria-label="About and legal" title="About & legal">ⓘ</button>
+  </button>
+  <button class="icon-btn" id="btn-layers" aria-label="Map layers & style" title="Map layers & style"><svg viewBox="0 0 24 24"><path d="M12 2l10 6-10 6L2 8zm-7.6 9.4L12 16l7.6-4.6L22 13l-10 6-10-6z"/></svg></button>
+  <button class="icon-btn" id="btn-settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zm8.6 5.4l2 1.6-2 3.4-2.4-.9a8 8 0 0 1-2 1.2L16 21h-4l-.4-2.5a8 8 0 0 1-2-1.2l-2.4 1-2-3.5 2-1.6a8 8 0 0 1 0-2.4l-2-1.6 2-3.4 2.4.9a8 8 0 0 1 2-1.2L12 3h4l.4 2.5a8 8 0 0 1 2 1.2l2.4-1 2 3.5-2 1.6a8 8 0 0 1 0 2.4z" transform="translate(-2 0)"/></svg></button>
+  <button class="icon-btn" id="btn-about" aria-label="About and legal" title="About & legal"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 8v8h2v-8zm0-4v2h2V6z"/></svg></button>
 </header>
 
 <main class="layout">
   <aside class="sidebar" id="sidebar">
     <section class="panel">
       <div class="seg" id="seg-status" role="radiogroup" aria-label="Collected status">
+        <span class="seg-glider"></span>
         <button data-v="all" class="on">All</button><button data-v="todo">To find</button><button data-v="done">Collected</button>
       </div>
       <div class="row">
@@ -42,7 +55,10 @@
           <option value="">Any</option><option value="exact">Exact pin</option><option value="region">Region-level</option><option value="unplaced">Not yet placed</option>
         </select></label>
       </div>
-      <label class="check"><input type="checkbox" id="f-verified"> Verified in-game only</label>
+      <div class="row between">
+        <label class="switch"><input type="checkbox" id="f-verified"><i></i> Verified only</label>
+        <button class="link" id="f-reset">Reset filters</button>
+      </div>
     </section>
 
     <section class="panel">
@@ -61,19 +77,27 @@
   <section class="map-wrap">
     <div id="map" aria-label="Interactive map"></div>
     <div class="banner" id="place-banner" hidden>
-      <span>📍 Click the exact spot for <b id="place-name"></b>. Load your own full-map screenshot under ◧ Layers for accuracy.</span>
+      <span>📍 Click the exact spot for <b id="place-name"></b></span>
       <button class="btn small" id="place-cancel">Cancel</button>
     </div>
-    <div class="legend-note">Schematic base map · approximate unless marked <span class="badge exact">exact</span> · <button class="link" id="unplaced-link"></button></div>
+    <div class="hud">
+      <span id="hud-coords">x — · y —</span><span class="sep"></span><span id="hud-zoom">z 1</span>
+      <span class="sep"></span><button class="link" id="unplaced-link"></button>
+    </div>
+    <div class="minimap-wrap" id="minimap-wrap" title="Overview — click to jump">
+      <div id="minimap"></div>
+    </div>
   </section>
 
-  <aside class="drawer" id="drawer" hidden aria-live="polite">
+  <aside class="drawer" id="drawer" aria-live="polite">
+    <div class="drawer-grip only-mobile"></div>
     <button class="icon-btn close" id="drawer-close" aria-label="Close">✕</button>
     <div id="drawer-body"></div>
   </aside>
 </main>
 
 <dialog id="dlg"><form method="dialog" class="dlg"><div id="dlg-body"></div><menu><button class="btn" value="close">Close</button></menu></form></dialog>
+<div id="fx" aria-hidden="true"></div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="js/app.js"></script>
