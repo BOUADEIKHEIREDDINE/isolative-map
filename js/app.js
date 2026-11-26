@@ -492,6 +492,54 @@ function initSearch() {
   };
 }
 
+/* ---------- money makers ---------- */
+// Curated from the dataset's own categories and notes. No payout figures are invented: the data has none.
+const MONEY = [
+  { id: 'vaults', title: 'Bank vaults', emoji: '🏦', conf: 'Vault confirmed in game files', ok: true, cats: ['big_banks'],
+    how: 'Big banks with a vault configured in the game files. Open one on the map to see its name and exact spot.' },
+  { id: 'jewelry', title: 'Jewelry stores', emoji: '💎', conf: 'Locations from game files', ok: true, cats: ['native_high_end_jewelry_stores', 'native_low_end_jewelry_stores', 'native_jewelry_stores_unclassified'],
+    how: 'High-end and low-end jewelry stores across Leonida. High-end stores are listed separately so you can go straight to them.' },
+  { id: 'safes', title: 'Safes', emoji: '🔐', conf: 'Some need a code found in-game', ok: true, cats: ['native_keypad_safes'],
+    how: 'Keypad safes hidden in buildings. Many have no fixed code in the game data; others use a code set by the game that you have to find in-game. Open a safe on the map to read its note.' },
+  { id: 'atms', title: 'Towable ATMs', emoji: '🏧', conf: 'Configured as towable in game files', ok: true, cats: ['atm_towables'],
+    how: 'ATMs the game files mark as towable in the story, so they can be towed away. Each pin is one ATM.' },
+  { id: 'stores', title: 'Store robberies', emoji: '🏪', conf: 'Robbery availability not confirmed', ok: false, cats: ['native_region_convenience_stores', 'native_region_liquor_stores', 'native_region_fast_food', 'native_region_pawn_shops', 'native_region_payday_loans', 'native_region_banks'],
+    how: 'Convenience and liquor stores, fast food, pawn shops, payday lenders and bank branches. The data notes that not every location is confirmed robbable.' },
+  { id: 'treasure', title: 'Treasure & valuables', emoji: '🪙', conf: 'Collectibles: resale value not in data', ok: false, cats: ['native_kentons_treasures', 'native_luxury_watches'],
+    how: "Kenton's sunken treasure sets (use the metal detector around each wreck) and luxury watches. The data doesn't say what they sell for." },
+  { id: 'crime', title: 'Criminal work', emoji: '🕶️', conf: 'Access can depend on story progress', ok: false, cats: ['contacts', 'criminals', 'native_operation_the_guardia_brothers', 'native_operation_final_chapter', 'native_operation_kingfishers', 'native_operation_kolt_associates', 'native_operation_la_polilla_negra', 'native_operation_m7', 'native_operation_ptt_youngin', 'native_operation_san4san'],
+    how: 'Contacts, criminals and illegal operations (Kolt & Associates, San4San, Kingfishers and more): the people who hand out jobs. Some only open up later in the story.' },
+];
+const catById = id => C.find(c => c.id === id);
+function moneyCats(entry) { return entry.cats.map(catById).filter(Boolean); }
+function showMoney(entries, label) {
+  const cats = entries.flatMap(moneyCats); if (!cats.length) return;
+  for (const k in S.cats) S.cats[k] = false;
+  cats.forEach(c => S.cats[c.id] = true);
+  S.status = 'all'; save(); syncControls(); refresh();
+  fitCats(cats);
+  document.body.classList.add('money-mode');
+  toast(`💰 ${label}: ${fmt(cats.reduce((a, c) => a + c.n, 0))} spots on the map`);
+}
+function moneyDialog() {
+  const rows = MONEY.map(e => ({ e, cats: moneyCats(e) })).filter(r => r.cats.length);
+  const total = rows.reduce((a, r) => a + r.cats.reduce((b, c) => b + c.n, 0), 0);
+  dialog(`<div class="mm-head"><div class="mm-coin">$</div><div><h2>Money makers</h2><p class="muted">Money-making spots found in the game data: ${fmt(total)} locations across ${rows.length} types. No payout figures are listed because the data doesn't include them.</p></div></div>
+    <button type="button" class="btn primary wide-btn" id="mm-all">💰 Show all money makers on the map</button>
+    <div class="mm-grid">${rows.map((r, i) => `
+      <div class="mm-card" style="animation-delay:${i * 50}ms">
+        <div class="mm-top"><span class="mm-emoji">${r.e.emoji}</span><div><b>${esc(r.e.title)}</b><span class="mm-count">${fmt(r.cats.reduce((a, c) => a + c.n, 0))} spots</span></div></div>
+        <p>${esc(r.e.how)}</p>
+        <span class="mm-conf ${r.e.ok ? 'ok' : ''}">${r.e.ok ? '✔' : '⚠'} ${esc(r.e.conf)}</span>
+        <div class="mm-cats">${r.cats.map(c => `<button type="button" class="mm-cat" data-c="${c.i}" title="Show only ${esc(c.name)}">${esc(c.name)} <small>${c.n}</small></button>`).join('')}</div>
+        <button type="button" class="btn mm-show" data-e="${r.e.id}">Show on map →</button>
+      </div>`).join('')}</div>
+    <p class="muted">Tip: right-click a spot once you've hit it to mark it done. Then use "To find" to see only the ones left.</p>`);
+  $('#mm-all').onclick = () => { $('#dlg').close(); showMoney(MONEY, 'All money makers'); };
+  $$('.mm-show').forEach(b => b.onclick = () => { const e = MONEY.find(x => x.id === b.dataset.e); $('#dlg').close(); showMoney([e], e.title); });
+  $$('.mm-cat').forEach(b => b.onclick = () => { const c = C[+b.dataset.c]; $('#dlg').close(); showMoney([{ cats: [c.id] }], c.name); });
+}
+
 /* ---------- dialogs ---------- */
 function dialog(html) { $('#dlg-body').innerHTML = html; const d = $('#dlg'); if (!d.open) d.showModal(); }
 function layersDialog() {
@@ -525,7 +573,7 @@ function settingsDialog() {
     <h3>Reset</h3>
     <p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="st-reset">Reset collected progress</button> <button type="button" class="btn" id="st-rmc">Delete my markers</button></p>
     <h3>Shortcuts</h3>
-    <p class="muted"><b>/</b> or <b>Ctrl K</b> search · <b>Esc</b> close · <b>C</b> collect the open marker · <b>←/→</b> previous/next in set · <b>F</b> fit map · <b>N</b> cycle style · <b>right-click</b> a marker to toggle collected, or empty map to add your own marker.</p>`);
+    <p class="muted"><b>/</b> or <b>Ctrl K</b> search · <b>Esc</b> close · <b>C</b> collect the open marker · <b>←/→</b> previous/next in set · <b>F</b> fit map · <b>N</b> cycle style · <b>M</b> money makers · <b>right-click</b> a marker to toggle collected, or empty map to add your own marker.</p>`);
   $('#st-exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'isolative-map', v: 2, state: S }, null, 1)], { type: 'application/json' })); a.download = 'isolative-map-backup.json'; a.click(); };
   $('#st-imp').onchange = async e => {
     try {
@@ -570,13 +618,14 @@ function bind() {
   $('#cat-filter').addEventListener('input', renderCategories);
   $('#cat-all').onclick = () => { for (const k in S.cats) S.cats[k] = true; save(); refresh(); };
   $('#cat-none').onclick = () => { for (const k in S.cats) S.cats[k] = false; save(); refresh(); };
-  $('#cat-default').onclick = () => { S.cats = defaultCats(); S.status = 'all'; save(); syncControls(); refresh(); map.flyToBounds(LAND, { duration: REDUCED ? 0 : .9 }); };
+  $('#cat-default').onclick = () => { document.body.classList.remove('money-mode'); S.cats = defaultCats(); S.status = 'all'; save(); syncControls(); refresh(); map.flyToBounds(LAND, { duration: REDUCED ? 0 : .9 }); };
   $('#sort').onchange = e => { S.sort = e.target.value; save(); renderResults(); };
   $('#drawer-close').onclick = () => showDrawer(false);
   $('#btn-layers').onclick = layersDialog;
   $('#btn-settings').onclick = settingsDialog;
   $('#btn-about').onclick = aboutDialog;
   $('#btn-stats').onclick = statsDialog;
+  $('#btn-money').onclick = moneyDialog;
   $('#btn-sidebar').onclick = () => $('#sidebar').classList.toggle('open');
   document.addEventListener('keydown', e => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
@@ -586,6 +635,7 @@ function bind() {
     else if (e.key === 'c' && openKey) { toggleCollected(openKey, { clientX: innerWidth - 200, clientY: innerHeight / 2 }); openMarker(openKey, false); }
     else if (e.key === 'ArrowRight' && openKey) $('#d-next')?.click();
     else if (e.key === 'ArrowLeft' && openKey) $('#d-prev')?.click();
+    else if (e.key === 'm') moneyDialog();
     else if (e.key === 'f') map.flyToBounds(LAND, { duration: REDUCED ? 0 : .9 });
     else if (e.key === 'n') { const st = ['day', 'dusk', 'night', 'vintage', 'mono']; S.style = st[(st.indexOf(S.style) + 1) % st.length]; save(); applyStyle(); toast('Style: ' + S.style); }
   });

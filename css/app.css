@@ -327,3 +327,36 @@ dialog::backdrop{background:#02080dcc;backdrop-filter:blur(4px)}
 .stat-row{width:100%;background:none;border:0;cursor:pointer;text-align:left;padding:4px 6px;border-radius:10px}
 .stat-row:hover{background:#ffffff0b}
 .hint{margin-bottom:12px}
+
+/* ---------- money makers ---------- */
+.money-btn{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 6px;border-radius:999px;border:0;cursor:pointer;font-weight:800;color:#2a1a00;letter-spacing:.02em;
+  background:linear-gradient(135deg,#ffe27a,#ffb02e 55%,#ff8a1f);box-shadow:0 6px 20px #ffb02e55,inset 0 1px 0 #fff8;transition:transform .2s var(--spring),box-shadow .2s;flex:none;position:relative;overflow:hidden}
+.money-btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff99,transparent);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.money-btn:hover{transform:translateY(-1px) scale(1.04);box-shadow:0 10px 28px #ffb02e77}
+.money-btn:active{transform:scale(.96)}
+.money-btn .coin{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#2a1a00;color:#ffd24a;font-size:15px;font-weight:900;box-shadow:inset 0 0 0 2px #ffd24a}
+.mm-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.mm-head h2{margin:0}
+.mm-head p{margin:4px 0 0}
+.mm-coin{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:26px;font-weight:900;color:#2a1a00;background:linear-gradient(135deg,#ffe27a,#ff8a1f);box-shadow:0 8px 24px #ffb02e55;animation:flip 3s ease-in-out infinite}
+@keyframes flip{0%,70%{transform:rotateY(0)}85%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.wide-btn{width:100%;margin-bottom:14px;padding:12px;font-size:15px}
+.mm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.mm-card{background:var(--panel2);border:1px solid #ffffff12;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;animation:fadeUp .4s var(--ease) both;transition:border-color .2s,transform .2s var(--spring)}
+.mm-card:hover{border-color:#ffb02e88;transform:translateY(-2px)}
+.mm-top{display:flex;gap:10px;align-items:center}
+.mm-top b{display:block;font-size:15px}
+.mm-emoji{font-size:26px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#ffb02e1c;flex:none}
+.mm-count{font-size:12px;color:#ffc04a;font-weight:700}
+.mm-card p{margin:0;font-size:13px;line-height:1.5;color:#cfdbe2}
+.mm-conf{font-size:11px;color:var(--warn);font-weight:600}
+.mm-conf.ok{color:var(--ok)}
+.mm-cats{display:flex;flex-wrap:wrap;gap:5px}
+.mm-cat{font-size:11px;border:1px solid var(--line);background:#00000026;border-radius:999px;padding:3px 9px;cursor:pointer;color:var(--text)}
+.mm-cat:hover{border-color:#ffb02e}
+.mm-cat small{color:var(--muted)}
+.mm-show{margin-top:auto;border-color:#ffb02e66}
+.mm-show:hover{border-color:#ffb02e;background:#ffb02e22}
+dialog:has(.mm-grid){max-width:min(900px,96vw)}
+@media (max-width:900px){ .money-btn .lbl{display:none} .money-btn{padding:0 6px} }
