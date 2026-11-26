@@ -1,0 +1,7 @@
+name: Removal / rights request
+description: Ask for content to be removed (rights holders and anyone affected)
+labels: [removal]
+body:
+  - type: textarea
+    attributes: { label: What should be removed and why?, description: Link the page/item and describe the content. }
+    validations: { required: true }

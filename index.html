@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Isolative Map — unofficial GTA VI companion map</title>
+<meta name="description" content="Free, unofficial, fan-made companion map for Grand Theft Auto VI: collectibles, anomalies, easter eggs, unique cars — with filters, search and progress tracking. Not affiliated with Rockstar Games.">
+<meta name="theme-color" content="#0b1620">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn only-mobile" id="btn-sidebar" aria-label="Toggle filters">☰</button>
+  <a class="brand" href="./" aria-label="Isolative Map home">
+    <img src="img/icon.svg" alt="" width="26" height="26">
+    <span><b>Isolative</b>Map <small>unofficial · GTA VI</small></span>
+  </a>
+  <div class="search">
+    <input id="search" type="search" placeholder="Search items, areas, card sets…  ( / )" autocomplete="off" aria-label="Search">
+    <div id="search-results" class="search-results" role="listbox" hidden></div>
+  </div>
+  <div class="progress" title="Your progress across listed items">
+    <svg viewBox="0 0 36 36" width="34" height="34"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring" id="ring"/></svg>
+    <span id="progress-text">0%</span>
+  </div>
+  <button class="icon-btn" id="btn-layers" aria-label="Map layers" title="Map layers">◧</button>
+  <button class="icon-btn" id="btn-settings" aria-label="Settings" title="Settings">⚙</button>
+  <button class="icon-btn" id="btn-about" aria-label="About and legal" title="About & legal">ⓘ</button>
+</header>
+
+<main class="layout">
+  <aside class="sidebar" id="sidebar">
+    <section class="panel">
+      <div class="seg" id="seg-status" role="radiogroup" aria-label="Collected status">
+        <button data-v="all" class="on">All</button><button data-v="todo">To find</button><button data-v="done">Collected</button>
+      </div>
+      <div class="row">
+        <label class="sel"><span>Region</span><select id="f-region"><option value="">All regions</option></select></label>
+        <label class="sel"><span>Precision</span><select id="f-precision">
+          <option value="">Any</option><option value="exact">Exact pin</option><option value="region">Region-level</option><option value="unplaced">Not yet placed</option>
+        </select></label>
+      </div>
+      <label class="check"><input type="checkbox" id="f-verified"> Verified in-game only</label>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Categories</h2>
+        <span><button class="link" id="cat-all">all</button> · <button class="link" id="cat-none">none</button></span></div>
+      <div id="categories"></div>
+    </section>
+
+    <section class="panel grow">
+      <div class="panel-head"><h2>Results <span id="result-count" class="muted"></span></h2>
+        <select id="sort" aria-label="Sort"><option value="cat">By category</option><option value="area">By area</option><option value="az">A–Z</option></select></div>
+      <ul id="results" class="results"></ul>
+    </section>
+  </aside>
+
+  <section class="map-wrap">
+    <div id="map" aria-label="Interactive map"></div>
+    <div class="banner" id="place-banner" hidden>
+      <span>📍 Click the exact spot for <b id="place-name"></b>. Load your own full-map screenshot under ◧ Layers for accuracy.</span>
+      <button class="btn small" id="place-cancel">Cancel</button>
+    </div>
+    <div class="legend-note">Schematic base map · approximate unless marked <span class="badge exact">exact</span> · <button class="link" id="unplaced-link"></button></div>
+  </section>
+
+  <aside class="drawer" id="drawer" hidden aria-live="polite">
+    <button class="icon-btn close" id="drawer-close" aria-label="Close">✕</button>
+    <div id="drawer-body"></div>
+  </aside>
+</main>
+
+<dialog id="dlg"><form method="dialog" class="dlg"><div id="dlg-body"></div><menu><button class="btn" value="close">Close</button></menu></form></dialog>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

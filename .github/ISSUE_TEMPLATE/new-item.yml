@@ -1,0 +1,16 @@
+name: New item
+description: Suggest a collectible, easter egg, anomaly, vehicle or other location
+labels: [new-item]
+body:
+  - type: input
+    attributes: { label: Name }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Category, description: "cards, flamingos, meteorites, scans, styles, reading, dogs, anomalies, easter-eggs, underwater, unique-vehicles, junkers, weapons, stunts, zen" }
+  - type: input
+    attributes: { label: Area / nearest landmark }
+  - type: textarea
+    attributes: { label: How to find it (your own words, no spoilers) }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Proof, description: Your own screenshot, or a link to the source that reported it. }
