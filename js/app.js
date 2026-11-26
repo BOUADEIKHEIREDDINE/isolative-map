@@ -1,10 +1,13 @@
 /* Isolative Map — unofficial GTA VI interactive map. Original code, MIT licensed.
-   Map imagery: Rockstar Games' official Leonida map (free download). Location data: GTAVIMap (jeanropke), reused per its author's terms. */
+   Map tiles: gtadb.org and contributors (CC BY 4.0). Location data: GTAVIMap (jeanropke), reused per its author's terms. */
 (() => {
 'use strict';
 
-const CONFIG = { repo: 'BOUADEIKHEIREDDINE/isolative-map', storeKey: 'imap.v2', mapW: 5374, mapH: 7500, ppu: 32, nativeZoom: 5 };
-const BOUNDS = [[-CONFIG.mapH / CONFIG.ppu, 0], [0, CONFIG.mapW / CONFIG.ppu]];
+const CONFIG = { repo: 'BOUADEIKHEIREDDINE/isolative-map', storeKey: 'imap.v2', nativeZoom: 6 };
+/* Coordinates are in-game world X/Y. gtadb tiles: world is 32768 units wide, centred on 0, 1024 px at zoom 0. */
+const CRS = L.extend({}, L.CRS.Simple, { transformation: new L.Transformation(1 / 32, 512, -1 / 32, 512) });
+const BOUNDS = [[-10112, -12032], [12032, 5120]];      // extent of the tile set
+const LAND = [[-8700, -10100], [9800, 3200]];          // initial view
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const MOBILE = () => innerWidth <= 900;
 
@@ -13,8 +16,8 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const toLL = (x, y) => L.latLng(-y / CONFIG.ppu, x / CONFIG.ppu);
-const fromLL = ll => ({ x: ll.lng * CONFIG.ppu, y: -ll.lat * CONFIG.ppu });
+const toLL = (x, y) => L.latLng(y, x);
+const fromLL = ll => ({ x: ll.lng, y: ll.lat });
 const fmt = n => n.toLocaleString('en-US');
 const issueURL = (title, body, labels = 'correction') =>
   `https://github.com/${CONFIG.repo}/issues/new?labels=${encodeURIComponent(labels)}&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
@@ -48,15 +51,15 @@ try { S = Object.assign({}, defaults, JSON.parse(localStorage.getItem(CONFIG.sto
 const save = () => { try { localStorage.setItem(CONFIG.storeKey, JSON.stringify(S)); } catch {} };
 
 /* ---------- data ---------- */
-let D, G = [], C = [], M = [], BYKEY = new Map(), CAL;
+let D, G = [], C = [], M = [], BYKEY = new Map();
 let map, mini, miniRect, layer, selMarker, customLayer;
 let openKey = null, visibleList = [];
 const splash = (pct, txt) => { const b = $('#splash-bar'); if (b) b.style.width = pct + '%'; if (txt) $('#splash-count').textContent = txt; };
 
 async function load() {
   splash(15);
-  const [d, cal] = await Promise.all(['data/gtavi.json', 'data/calibration.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error('Failed to load ' + u); return r.json(); })));
-  D = d; CAL = cal; G = d.groups; C = d.cats;
+  const [d] = await Promise.all(['data/gtavi.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error('Failed to load ' + u); return r.json(); })));
+  D = d; G = d.groups; C = d.cats;
   splash(55, fmt(d.markers.length) + ' locations');
   M = d.markers.map((m, i) => {
     const c = C[m[0]];
@@ -77,12 +80,6 @@ function passes(m) {
   if (S.status === 'todo' && isDone(m)) return false;
   if (S.status === 'done' && !isDone(m)) return false;
   return true;
-}
-/* world <-> map pixel (calibrated similarity transform) */
-function worldFromPx(px, py) {
-  const u = (px + CAL.cropX - CAL.ox) / CAL.s, v = -(py + CAL.cropY - CAL.oy) / (CAL.s * CAL.k);
-  const c = Math.cos(CAL.t), s = Math.sin(CAL.t);
-  return { X: c * u + s * v, Y: -s * u + c * v };
 }
 
 /* ---------- canvas marker layer (fast: 15k markers) ---------- */
@@ -128,17 +125,17 @@ const MarkerLayer = L.Layer.extend({
     L.DomUtil.setPosition(this._c, tl); this._tl = tl; this._dpr = dpr;
     this._draw();
   },
-  radius() { const z = this._map.getZoom(); return (z < 1.5 ? 3 : z < 2.75 ? 4.5 : z < 3.75 ? 9 : 12) * S.mk; },
+  radius() { const z = this._map.getZoom(); return (z < 1.75 ? 3 : z < 2.75 ? 4.5 : z < 3.75 ? 9 : 12) * S.mk; },
   _draw() {
     const m = this._map, ctx = this._ctx, dpr = this._dpr; if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, this._w, this._h);
-    const z = m.getZoom(), scale = Math.pow(2, z) / CONFIG.ppu, po = m.getPixelOrigin(), ox = po.x + this._tl.x, oy = po.y + this._tl.y;
+    const z = m.getZoom(), k = Math.pow(2, z), po = m.getPixelOrigin(), ox = po.x + this._tl.x, oy = po.y + this._tl.y;
     const r = this.radius(), cell = 28, grid = new Map(); this._grid = grid; this._cell = cell; this._r = r;
     const W = this._w, H = this._h;
     // draw undone first, then done on top? -> draw done first so todo stays visible
     const list = this._list, order = [];
-    for (const mk of list) { const sx = mk.x * scale - ox, sy = mk.y * scale - oy; if (sx < -20 || sy < -20 || sx > W + 20 || sy > H + 20) continue; mk._sx = sx; mk._sy = sy; order.push(mk); }
-    order.sort((a, b) => (isDone(b) - isDone(a)) || (a.y - b.y));
+    for (const mk of list) { const sx = (mk.x / 32 + 512) * k - ox, sy = (512 - mk.y / 32) * k - oy; if (sx < -20 || sy < -20 || sx > W + 20 || sy > H + 20) continue; mk._sx = sx; mk._sy = sy; order.push(mk); }
+    order.sort((a, b) => (isDone(b) - isDone(a)) || (b.y - a.y));
     for (const mk of order) {
       const c = C[mk.c], sp = sprite(c.group.color, c.group.icon, r, isDone(mk), mk === this._hot);
       ctx.drawImage(sp.cv, mk._sx - sp.size / 2, mk._sy - sp.size / 2, sp.size, sp.size);
@@ -165,22 +162,21 @@ const MarkerLayer = L.Layer.extend({
 
 /* ---------- map ---------- */
 function initMap() {
-  map = L.map('map', { crs: L.CRS.Simple, minZoom: -0.5, maxZoom: 6, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 80,
+  map = L.map('map', { crs: CRS, minZoom: 0, maxZoom: 7, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 80,
     maxBounds: L.latLngBounds(BOUNDS).pad(0.15), maxBoundsViscosity: 0.85, zoomControl: false, attributionControl: true });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
-  map.attributionControl.setPrefix('').addAttribution('Map © <a href="https://www.rockstargames.com/VI" target="_blank" rel="noopener">Rockstar Games</a> (official Leonida map) · Data: <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a> · <a href="#" data-about>Unofficial fan site</a>');
-  L.tileLayer('tiles/{z}/{x}/{y}.webp', { minZoom: -2, maxZoom: 8, minNativeZoom: 0, maxNativeZoom: CONFIG.nativeZoom, noWrap: true, bounds: BOUNDS, tileSize: 256, keepBuffer: 3 }).addTo(map);
+  map.attributionControl.setPrefix('').addAttribution('<a href="https://map.gtadb.org" target="_blank" rel="noopener">GTA VI Map Tiles</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) gtadb.org &amp; contributors · Data: <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a> · <a href="#" data-about>Unofficial fan site</a>');
+  L.tileLayer('tiles/{z}/{z},{y},{x}.jpg', { minZoom: 0, maxZoom: 8, maxNativeZoom: CONFIG.nativeZoom, noWrap: true, bounds: BOUNDS, tileSize: 256, keepBuffer: 3 }).addTo(map);
   map.createPane('mk').style.zIndex = 450;
   map.getPane('mk').style.pointerEvents = 'none';
   layer = new MarkerLayer().addTo(map);
   customLayer = L.layerGroup().addTo(map);
-  map.fitBounds(BOUNDS, { animate: false });
+  map.fitBounds(LAND, { animate: false });
   applyStyle();
 
   const tip = $('#tip');
   map.on('mousemove', e => {
-    const w = worldFromPx(fromLL(e.latlng).x, fromLL(e.latlng).y);
-    $('#hud-coords').textContent = `X ${w.X.toFixed(0)} · Y ${w.Y.toFixed(0)}`;
+    $('#hud-coords').textContent = `X ${e.latlng.lng.toFixed(0)} · Y ${e.latlng.lat.toFixed(0)}`;
     const h = layer.hit(e.containerPoint);
     layer.setHot(h);
     $('#map').classList.toggle('pointer', !!h);
@@ -209,9 +205,9 @@ function applyStyle() { const c = $('#map').classList; ['day', 'dusk', 'night', 
 /* ---------- minimap ---------- */
 function initMinimap() {
   if (!S.minimap || MOBILE()) { $('#minimap-wrap').hidden = !S.minimap; return; }
-  mini = L.map('minimap', { crs: L.CRS.Simple, zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, zoomSnap: 0, minZoom: -6 });
-  L.imageOverlay('tiles/overview.webp', BOUNDS).addTo(mini);
-  mini.fitBounds(BOUNDS, { animate: false });
+  mini = L.map('minimap', { crs: CRS, zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, zoomSnap: 0, minZoom: -6 });
+  L.imageOverlay('tiles/overview.webp', [[-10240, -12288], [12288, 5120]]).addTo(mini);
+  mini.fitBounds(LAND, { animate: false });
   miniRect = L.rectangle(map.getBounds(), { className: 'mini-view', interactive: false }).addTo(mini);
   mini.on('click', e => map.flyTo(e.latlng, Math.max(map.getZoom(), 2.5), { duration: REDUCED ? 0 : .8 }));
   syncMini();
@@ -269,7 +265,7 @@ function renderCategories() {
 }
 function fitCats(cats) {
   const pts = cats.flatMap(c => c.markers).map(m => toLL(m.x, m.y)); if (!pts.length) return;
-  map.flyToBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 4, duration: REDUCED ? 0 : 1 });
+  map.flyToBounds(L.latLngBounds(pts), { padding: [60, 60], maxZoom: 5.5, duration: REDUCED ? 0 : 1 });
 }
 
 /* ---------- sidebar: in-view list ---------- */
@@ -337,7 +333,7 @@ function openMarker(key, fly = true) {
     ${m.desc ? `<div class="hint">${esc(m.desc)}</div>` : ''}
     <dl class="kv">
       <dt>Category</dt><dd><button class="link" id="d-cat">${esc(c.name)} (${c.n})</button></dd>
-      <dt>Coordinates</dt><dd class="mono">X ${worldX(m)} · Y ${worldY(m)} · Z ${m.z}</dd>
+      <dt>Coordinates</dt><dd class="mono">X ${Math.round(m.x)} · Y ${Math.round(m.y)} · Z ${m.z}</dd>
       ${c.guide ? `<dt>Guide</dt><dd><a href="${esc(c.guide.url)}" target="_blank" rel="noopener nofollow">${esc(c.guide.author || 'source')}</a></dd>` : ''}
     </dl>
     ${c.collectible ? `<div class="setbar"><span>Set progress</span><div class="bar"><i style="width:${setDone / (c.size || c.n) * 100}%;background:${g.color}"></i></div></div>` : ''}
@@ -349,9 +345,9 @@ function openMarker(key, fly = true) {
       <button class="btn" id="d-next">Next in set ›</button>
       <a class="btn wide" target="_blank" rel="noopener" href="${issueURL('Correction: ' + m.name, `Marker key: ${m.key}\nCategory: ${c.name}\n\nWhat is wrong / what you saw in-game:\n`)}">⚑ Report a problem</a>
     </div>
-    <div class="src">Position from game data via <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a>, projected onto Rockstar's official Leonida map.</div>`;
+    <div class="src">Exact in-game position from <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a> data on the <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a> map (CC BY 4.0).</div>`;
   $('#d-col').onclick = e => { toggleCollected(key, e); openMarker(key, false); };
-  $('#d-zoom').onclick = () => map.flyTo(toLL(m.x, m.y), 5, { duration: REDUCED ? 0 : 1 });
+  $('#d-zoom').onclick = () => map.flyTo(toLL(m.x, m.y), 6.5, { duration: REDUCED ? 0 : 1 });
   $('#d-link').onclick = () => { navigator.clipboard?.writeText(location.href.split('#')[0] + '#m=' + key); toast('Link copied'); };
   $('#d-cat').onclick = () => { for (const k in S.cats) S.cats[k] = k === c.id; save(); refresh(); fitCats([c]); };
   const sib = c.markers, idx = sib.indexOf(m);
@@ -362,13 +358,11 @@ function openMarker(key, fly = true) {
   placeSel(m);
   renderResults();
   if (fly) {
-    const z = Math.max(map.getZoom(), 4), pad = MOBILE() ? [0, 140] : [-200, 0];
+    const z = Math.max(map.getZoom(), 5), pad = MOBILE() ? [0, 140] : [-200, 0];
     const target = map.unproject(map.project(toLL(m.x, m.y), z).subtract(pad), z);
     map.flyTo(target, z, { duration: REDUCED ? 0 : 1.1 });
   }
 }
-const worldX = m => Math.round(worldFromPx(m.x, m.y).X);
-const worldY = m => Math.round(worldFromPx(m.x, m.y).Y);
 function placeSel(m) {
   if (selMarker) map.removeLayer(selMarker);
   if (!m) return;
@@ -508,7 +502,7 @@ function layersDialog() {
     <h3>Overlays</h3>
     <label class="switch" style="margin:8px 0"><input type="checkbox" id="ly-mini" ${S.minimap ? 'checked' : ''}><i></i> Minimap</label>
     <label>Marker size (<span id="mk-v">${Math.round(S.mk * 100)}</span>%)</label><input type="range" id="st-mk" min="0.6" max="1.8" step="0.1" value="${S.mk}">
-    <p class="muted">Base map: Rockstar Games' official Leonida map, as released for free on rockstargames.com/VI.</p>`);
+    <p class="muted">Base map: GTA VI Map Tiles (CC BY 4.0), gtadb.org and contributors.</p>`);
   $$('.style-card').forEach(b => b.onclick = () => { S.style = b.dataset.s; save(); applyStyle(); $$('.style-card').forEach(x => x.classList.toggle('on', x === b)); });
   $('#ly-mini').onchange = e => { S.minimap = e.target.checked; save(); $('#minimap-wrap').hidden = !S.minimap; if (S.minimap && !mini) initMinimap(); };
   $('#st-mk').oninput = e => { S.mk = +e.target.value; save(); sprites.clear(); layer._draw(); $('#mk-v').textContent = Math.round(S.mk * 100); };
@@ -551,9 +545,9 @@ function aboutDialog() {
   dialog(`<h2>About Isolative Map</h2>
     <p>A free, open-source, <b>unofficial</b> fan map for Grand Theft Auto VI. No ads, no tracking, no accounts.</p>
     <h3>Credits</h3>
-    <ul><li><b>Map imagery:</b> © Rockstar Games: the official Leonida map, which Rockstar released as a free download on <a href="https://www.rockstargames.com/VI" target="_blank" rel="noopener">rockstargames.com/VI</a>. Used non-commercially under <a href="https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz" target="_blank" rel="noopener">Rockstar's policy on posting copyrighted material</a>.</li>
+    <ul><li><b>Map tiles:</b> "GTA VI Map Tiles (CC BY 4.0) — <a href="https://map.gtadb.org" target="_blank" rel="noopener">https://map.gtadb.org</a>", gtadb.org and all contributors. Licence: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changes: re-hosted unmodified; markers drawn on top. The game world depicted is © Rockstar Games; this non-commercial fan use follows <a href="https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz" target="_blank" rel="noopener">Rockstar's policy on posting copyrighted material</a>.</li>
     <li><b>Location data:</b> <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a> by jeanropke. Its author permits reuse of the collected data, subject to the rights of the game's owners. Some categories credit community guides, shown on each marker.</li>
-    <li><b>This site's code</b> is original (MIT). Positions are projected onto the official map with a fitted calibration; see <code>data/calibration.json</code>.</li></ul>
+    <li><b>This site's code</b> is original (MIT). Markers use exact in-game world coordinates, the same system as the gtadb tiles.</li></ul>
     <h3>Not affiliated</h3>
     <p>Not made, endorsed or sponsored by Rockstar Games or Take-Two Interactive. "Grand Theft Auto", "GTA" and in-game names are trademarks or copyrighted material of their respective owners.</p>
     <h3>Corrections & removal</h3>
@@ -576,7 +570,7 @@ function bind() {
   $('#cat-filter').addEventListener('input', renderCategories);
   $('#cat-all').onclick = () => { for (const k in S.cats) S.cats[k] = true; save(); refresh(); };
   $('#cat-none').onclick = () => { for (const k in S.cats) S.cats[k] = false; save(); refresh(); };
-  $('#cat-default').onclick = () => { S.cats = defaultCats(); S.status = 'all'; save(); syncControls(); refresh(); map.flyToBounds(BOUNDS, { duration: REDUCED ? 0 : .9 }); };
+  $('#cat-default').onclick = () => { S.cats = defaultCats(); S.status = 'all'; save(); syncControls(); refresh(); map.flyToBounds(LAND, { duration: REDUCED ? 0 : .9 }); };
   $('#sort').onchange = e => { S.sort = e.target.value; save(); renderResults(); };
   $('#drawer-close').onclick = () => showDrawer(false);
   $('#btn-layers').onclick = layersDialog;
@@ -592,7 +586,7 @@ function bind() {
     else if (e.key === 'c' && openKey) { toggleCollected(openKey, { clientX: innerWidth - 200, clientY: innerHeight / 2 }); openMarker(openKey, false); }
     else if (e.key === 'ArrowRight' && openKey) $('#d-next')?.click();
     else if (e.key === 'ArrowLeft' && openKey) $('#d-prev')?.click();
-    else if (e.key === 'f') map.flyToBounds(BOUNDS, { duration: REDUCED ? 0 : .9 });
+    else if (e.key === 'f') map.flyToBounds(LAND, { duration: REDUCED ? 0 : .9 });
     else if (e.key === 'n') { const st = ['day', 'dusk', 'night', 'vintage', 'mono']; S.style = st[(st.indexOf(S.style) + 1) % st.length]; save(); applyStyle(); toast('Style: ' + S.style); }
   });
   window.addEventListener('hashchange', fromHash);
@@ -612,6 +606,6 @@ function fromHash() { const k = location.hash.match(/m=([\w-]+)/); if (k && BYKE
   await sleep(REDUCED ? 0 : 200);
   document.body.classList.remove('booting');
   initMinimap();
-  if (!fromHash()) { map.setZoom(map.getZoom() - 0.5, { animate: false }); map.flyToBounds(BOUNDS, { duration: REDUCED ? 0 : 1.2, paddingTopLeft: MOBILE() ? [0, 0] : [350, 0] }); }
+  if (!fromHash()) { map.setZoom(map.getZoom() - 0.5, { animate: false }); map.flyToBounds(LAND, { duration: REDUCED ? 0 : 1.2, paddingTopLeft: MOBILE() ? [0, 0] : [350, 0] }); }
 })();
 })();

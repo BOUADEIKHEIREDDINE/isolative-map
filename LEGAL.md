@@ -4,12 +4,12 @@
 approved by Rockstar Games, Inc. or Take-Two Interactive Software, Inc. "Grand Theft Auto", "GTA",
 "Rockstar Games" and in-game names are trademarks or copyrighted material of their respective owners.
 
-## Map imagery
-The base map is Rockstar Games' official Leonida map, which Rockstar published as a free download on
-rockstargames.com/VI. It is shown unmodified (cropped to the map frame and cut into tiles), credited to Rockstar Games,
-and used non-commercially, following Rockstar's published policy on posting copyrighted material:
-https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz. Rockstar or Take-Two may ask for removal at
-any time; such a request will be honoured immediately.
+## Map tiles
+The base map is "GTA VI Map Tiles (CC BY 4.0) — https://map.gtadb.org" by gtadb.org and all contributors, licensed
+under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changes: re-hosted unmodified; a downsampled overview
+image was derived; markers are drawn on top. The game world depicted is (c) Rockstar Games; this non-commercial fan use
+follows Rockstar's policy on posting copyrighted material:
+https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz. Removal requests are honoured immediately.
 
 ## Location data
 Location data comes from GTAVIMap (https://jeanropke.github.io/GTAVIMap/), whose author states the data may be
@@ -26,5 +26,5 @@ Open an issue at https://github.com/BOUADEIKHEIREDDINE/isolative-map/issues with
 GitHub's DMCA process.
 
 ## Licences
-- Code: MIT (see `LICENSE`). Map imagery: © Rockstar Games, not covered by this repository's licence.
+- Code: MIT (see `LICENSE`). Map tiles: CC BY 4.0, gtadb.org and contributors (see `tiles/LICENSE-DATA.txt`).
 - Location data: see GTAVIMap's terms. Leaflet: BSD-2-Clause (`vendor/leaflet/LICENSE`).

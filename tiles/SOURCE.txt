@@ -1,0 +1,2 @@
+5c5912c73669ad40e8abf6a1a936a1763cff813f 2026-11-26
+Source: https://github.com/rolux/gtadb.org (maps/tiles/6/day). GTA VI Map Tiles (CC BY 4.0) - https://map.gtadb.org - gtadb.org and all contributors. Changes: none to the images; re-hosted, plus overview.webp downsampled from zoom 3.

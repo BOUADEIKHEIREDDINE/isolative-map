@@ -2,8 +2,8 @@
 
 **Live:** https://bouadeikheireddine.github.io/isolative-map/
 
-A free, fast, no-ads interactive map of Leonida for Grand Theft Auto VI. It uses **Rockstar's official
-Leonida map** and **15,084 exact game-data locations**: all 480 collectible cards (18 sets), easter eggs
+A free, fast, no-ads interactive map of Leonida for Grand Theft Auto VI. It uses the **open GTA VI in-game-style map tiles from gtadb.org** (CC BY 4.0, zoom 0–6, street level)
+and **15,084 exact game-data locations**: all 480 collectible cards (18 sets), easter eggs
 (Vice City Portal, UFO Abduction, Skunk Ape, Giant Crab, Presidential Bunkers…), WAiNK scans,
 meteorites, Kenton's treasures, stunt jumps, under-the-bridge flights, 374 safes, robberies,
 illegal operations, races, shops, and ~10,000 vehicle spawns across 32 classes.
@@ -21,18 +21,21 @@ illegal operations, races, shops, and ~10,000 vehicle spawns across 32 classes.
 - Map styles (Day / Dusk / Night / Vintage / Mono), minimap, personal markers, deep links (`#m=<key>`), mobile layout.
 
 ## Sources
-- **Map imagery:** © Rockstar Games, the official *Leonida Map* poster released as a free download on
-  rockstargames.com/VI (`Leonida_Map_Poster_Printable.zip`). Tiled by `tools/official/build_tiles.py`.
+- **Map tiles:** "GTA VI Map Tiles (CC BY 4.0) — https://map.gtadb.org", gtadb.org and all contributors
+  (repo: https://github.com/rolux/gtadb.org, `maps/tiles/6/day`). Re-hosted unmodified in `tiles/`, plus a
+  downsampled `tiles/overview.webp`. See `tiles/LICENSE-DATA.txt` and `tiles/SOURCE.txt`.
 - **Location data:** [GTAVIMap](https://jeanropke.github.io/GTAVIMap/) by jeanropke. Its author permits reuse of
-  the collected data, subject to the rights of the game's owners. Imported by `tools/official/import_data.py`.
+  the collected data, subject to the rights of the game's owners. Imported by `tools/data/import_gtavimap.py`.
   The code of that site is **not** used; this project's code is original.
-- **Calibration:** game-world coordinates are projected onto the poster with a fitted similarity transform
-  (`data/calibration.json`): 96.3% of 765 land-only reference POIs fall on land in the poster.
+- Both use **in-game world coordinates**, so markers line up exactly with no calibration.
 
 ## Rebuild
 ```sh
-python3 tools/official/build_tiles.py Leonida_Map_Poster_Printable.jpg tiles
-python3 tools/official/import_data.py <dir with data/gtavi/*.json + locales_en.json> data/gtavi.json
+# tiles: sparse-clone rolux/gtadb.org and copy maps/tiles/6/day/* into tiles/
+git clone --depth 1 --filter=blob:none --sparse https://github.com/rolux/gtadb.org.git /tmp/gtadb
+git -C /tmp/gtadb sparse-checkout set --no-cone /maps/tiles/6/day/ /LICENSE-DATA
+cp -r /tmp/gtadb/maps/tiles/6/day/. tiles/
+python3 tools/data/import_gtavimap.py <dir with data/gtavi/*.json + locales_en.json> data/gtavi.json
 node tools/validate.mjs
 python3 -m http.server 8000
 ```

@@ -22,5 +22,5 @@ SOFTWARE.
 
 ---
 Scope: this licence covers the original code in this repository (js/, css/, index.html, tools/, img/icon.svg).
-It does NOT cover tiles/ (map imagery (c) Rockstar Games) or data/gtavi.json (location data from GTAVIMap,
+It does NOT cover tiles/ (GTA VI Map Tiles, CC BY 4.0, gtadb.org and contributors) or data/gtavi.json (location data from GTAVIMap,
 reused under its author's terms). vendor/leaflet is BSD-2-Clause. Game names and trademarks belong to their owners.
