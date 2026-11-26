@@ -39,6 +39,7 @@ const ICONS = {
   shop: 'M4 4h16l1 5a3 3 0 0 1-3 3 3 3 0 0 1-3-2 3 3 0 0 1-3 2 3 3 0 0 1-3-2 3 3 0 0 1-3 2 3 3 0 0 1-3-3zm1 9.5a4.9 4.9 0 0 0 1 .4V21h12v-7.1a4.9 4.9 0 0 0 1-.4V22H5z',
   car: 'M5 11l2-5h10l2 5h1a1 1 0 0 1 1 1v5h-2v2h-3v-2H8v2H5v-2H3v-5a1 1 0 0 1 1-1zm3-3l-1 3h10l-1-3zM6 13a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm12 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
   pin: 'M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  camera: 'M9 4h6l1.5 2H20a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3.5zm3 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
   check: 'M9 16.2l-3.5-3.5L4 14.2l5 5 11-11-1.5-1.5z',
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[k] || ICONS.pin}"/></svg>`;
@@ -58,7 +59,7 @@ const splash = (pct, txt) => { const b = $('#splash-bar'); if (b) b.style.width 
 
 async function load() {
   splash(15);
-  const [d] = await Promise.all(['data/gtavi.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error('Failed to load ' + u); return r.json(); })));
+  const [d, lm] = await Promise.all(['data/gtavi.json', 'data/landmarks.json'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error('Failed to load ' + u); return r.json(); })));
   D = d; G = d.groups; C = d.cats;
   splash(55, fmt(d.markers.length) + ' locations');
   M = d.markers.map((m, i) => {
@@ -68,10 +69,57 @@ async function load() {
     BYKEY.set(o.key, o);
     return o;
   });
+  addLandmarks(lm);
   C.forEach((c, i) => { c.i = i; c.group = G[c.g]; c.markers = []; });
   M.forEach(m => C[m.c].markers.push(m));
   if (!S.cats || typeof S.cats !== 'object') S.cats = defaultCats();
   for (const c of C) if (!(c.id in S.cats)) S.cats[c.id] = !!c.group.on;
+}
+/* ---------- gtadb landmarks + photos (CC BY 4.0) ---------- */
+const LM_TYPES = [['hotel', 'Hotels'], ['residential', 'Residential'], ['retail', 'Shops & retail'], ['restaurant', 'Restaurants'], ['leisure', 'Leisure'],
+  ['transportation', 'Transport'], ['government', 'Government'], ['public', 'Public buildings'], ['office', 'Offices'], ['industrial', 'Industrial'],
+  ['utilities', 'Utilities'], ['events', 'Events & venues'], ['landmark', 'Famous landmarks'], ['natural', 'Nature'], ['construction', 'Construction']];
+const LM_STATUS = { enterable: 'enterable', unconfirmed: 'unconfirmed', demolished: 'demolished in game', closed: 'closed', reused: 'reused design', mirrored: 'mirrored', construction: 'under construction' };
+let PHOTOS = [], PGRID = new Map();
+function addLandmarks(lm) {
+  if (!lm || !Array.isArray(lm.landmarks)) return;
+  const gi = G.push({ id: 'landmarks', name: 'Landmarks & Photos', color: '#e879f9', icon: 'camera', on: 0, lm: 1 }) - 1;
+  const catIdx = {};
+  const catFor = t => { if (!(t in catIdx)) { catIdx[t] = C.push({ id: 'lm_' + t, g: gi, name: (LM_TYPES.find(x => x[0] === t) || [t, 'Other landmarks'])[1], collectible: false, n: 0, note: '' }) - 1; } return catIdx[t]; };
+  for (const [id, x, y, title, area, real, tags, size] of lm.landmarks) {
+    const type = (tags.find(t => LM_TYPES.some(x => x[0] === t)) || 'other');
+    const ci = catFor(type); C[ci].n++;
+    const nm = title === 'Unnamed landmark' ? (area ? `${C[ci].name.replace(/s$/, '')} · ${area.split(',')[0]}` : C[ci].name.replace(/s$/, '')) : title;
+    const o = { i: M.length, c: ci, x, y, key: 'gtadb_' + id, name: nm, desc: real ? 'Real-world counterpart: ' + real : '', z: 0, named: true,
+      area, real, status: tags.filter(t => t in LM_STATUS).map(t => LM_STATUS[t]), photo: size ? { id, w: size[0], h: size[1] } : null, lid: id };
+    M.push(o); BYKEY.set(o.key, o);
+    if (o.photo) { PHOTOS.push(o); const k = Math.floor(x / 250) + ',' + Math.floor(y / 250); (PGRID.get(k) || PGRID.set(k, []).get(k)).push(o); }
+  }
+}
+function nearestPhoto(m, maxD = 150) {
+  if (m.photo) return { lm: m, d: 0 };
+  const cx = Math.floor(m.x / 250), cy = Math.floor(m.y / 250); let best = null, bd = maxD * maxD;
+  for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of PGRID.get((cx + i) + ',' + (cy + j)) || []) {
+    const d = (p.x - m.x) ** 2 + (p.y - m.y) ** 2; if (d < bd) { bd = d; best = p; }
+  }
+  return best ? { lm: best, d: Math.round(Math.sqrt(bd)) } : null;
+}
+const photoURL = (p, thumb) => `photos/${thumb ? 't/' : ''}${p.id}.webp`;
+function photoBlock(m) {
+  const np = nearestPhoto(m);
+  if (!np) return `<div class="photo none">📷 No photo near this spot yet.</div>`;
+  const p = np.lm.photo, own = np.d === 0;
+  return `<figure class="photo" id="d-photo" data-k="${esc(np.lm.key)}">
+      <img src="${photoURL(p, true)}" data-full="${photoURL(p)}" alt="${esc(np.lm.name)}" width="${p.w}" height="${p.h}" loading="lazy" onload="this.src.includes('/t/')&&(this.src=this.dataset.full)">
+      <span class="ph-zoom">⤢</span>
+      <figcaption><span>${own ? '📷 In-game photo' : `📷 Nearby landmark: <b>${esc(np.lm.name)}</b>, about ${np.d} m away`}</span><small>Photo: <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a> contributors · CC BY 4.0</small></figcaption>
+    </figure>`;
+}
+function lightbox(lmKey) {
+  const lmk = BYKEY.get(lmKey); if (!lmk || !lmk.photo) return;
+  dialog(`<figure class="lightbox"><img src="${photoURL(lmk.photo)}" alt="${esc(lmk.name)}"><figcaption><b>${esc(lmk.name)}</b>${lmk.area ? ' · ' + esc(lmk.area) : ''}${lmk.real ? `<br><span class="muted">Based on: ${esc(lmk.real)}</span>` : ''}<br><small class="muted">In-game photo: gtadb.org and contributors (CC BY 4.0). Resized.</small></figcaption></figure>
+    ${openKey !== lmk.key ? `<p><button type="button" class="btn" id="lb-go">📍 Go to this landmark</button></p>` : ''}`);
+  $('#lb-go') && ($('#lb-go').onclick = () => { $('#dlg').close(); openMarker(lmk.key); });
 }
 const defaultCats = () => Object.fromEntries(C.map(c => [c.id, !!c.group.on]));
 const isDone = m => !!S.collected[m.key];
@@ -165,7 +213,7 @@ function initMap() {
   map = L.map('map', { crs: CRS, minZoom: 0, maxZoom: 7, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 80,
     maxBounds: L.latLngBounds(BOUNDS).pad(0.15), maxBoundsViscosity: 0.85, zoomControl: false, attributionControl: true });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
-  map.attributionControl.setPrefix('').addAttribution('<a href="https://map.gtadb.org" target="_blank" rel="noopener">GTA VI Map Tiles</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) gtadb.org &amp; contributors · Data: <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a> · <a href="#" data-about>Unofficial fan site</a>');
+  map.attributionControl.setPrefix('').addAttribution('<a href="https://map.gtadb.org" target="_blank" rel="noopener">GTA VI Map Tiles</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>) gtadb.org &amp; contributors · Landmarks &amp; photos: <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a> (CC BY 4.0) · Data: <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a> · <a href="#" data-about>Unofficial fan site</a>');
   L.tileLayer('tiles/{z}/{z},{y},{x}.jpg', { minZoom: 0, maxZoom: 8, maxNativeZoom: CONFIG.nativeZoom, noWrap: true, bounds: BOUNDS, tileSize: 256, keepBuffer: 3 }).addTo(map);
   map.createPane('mk').style.zIndex = 450;
   map.getPane('mk').style.pointerEvents = 'none';
@@ -182,10 +230,10 @@ function initMap() {
     $('#map').classList.toggle('pointer', !!h);
     if (h) {
       const c = C[h.c];
-      tip.innerHTML = `<span class="tdot" style="background:${c.group.color}"></span><b>${esc(h.name)}</b>${h.named ? `<small>${esc(c.name)}</small>` : ''}${isDone(h) ? '<em>✔ collected</em>' : ''}`;
+      tip.innerHTML = `${h.photo ? `<img class="tthumb" src="${photoURL(h.photo, true)}" alt="">` : ''}<span class="tdot" style="background:${c.group.color}"></span><b>${esc(h.name)}</b>${h.named ? `<small>${esc(c.name)}</small>` : ''}${isDone(h) ? '<em>✔ collected</em>' : ''}`;
       tip.hidden = false;
       const r = $('#map').getBoundingClientRect(), tw = tip.offsetWidth;
-      tip.style.left = Math.min(e.containerPoint.x + 16, r.width - tw - 8) + 'px'; tip.style.top = (e.containerPoint.y - 12) + 'px';
+      tip.style.left = Math.min(e.containerPoint.x + 16, r.width - tw - 8) + 'px'; const below = e.containerPoint.y < tip.offsetHeight + 24; tip.classList.toggle('below', below); tip.style.top = (below ? e.containerPoint.y + 18 : e.containerPoint.y - 12) + 'px';
     } else tip.hidden = true;
   });
   map.on('mouseout', () => { tip.hidden = true; layer.setHot(null); });
@@ -225,7 +273,8 @@ function renderCategories() {
   const frag = document.createDocumentFragment();
   const section = (title) => { const h = document.createElement('div'); h.className = 'section-title'; h.textContent = title; frag.append(h); };
   let vehHeader = false;
-  G.forEach((g, gi) => {
+  const order = G.map((g, gi) => gi).sort((a, b) => (!!G[a].veh - !!G[b].veh) || (!!G[b].lm - !!G[a].lm) || a - b);
+  order.forEach(gi => { const g = G[gi];
     const cats = C.filter(c => c.g === gi && (!q || norm(c.name).includes(q) || norm(g.name).includes(q))).sort((a, b) => b.n - a.n);
     if (!cats.length) return;
     if (g.veh && !vehHeader) { section('Vehicle spawns by class'); vehHeader = true; }
@@ -284,7 +333,7 @@ function renderResults() {
     const li = document.createElement('li');
     li.className = (isDone(m) ? 'done ' : '') + (openKey === m.key ? 'sel' : '');
     li.innerHTML = `<input type="checkbox" class="tick" ${isDone(m) ? 'checked' : ''} aria-label="Collected">
-      <span class="ico" style="background:${c.group.color}">${svg(c.group.icon)}</span>
+      ${m.photo ? `<img class="lthumb" src="${photoURL(m.photo, true)}" alt="" loading="lazy">` : `<span class="ico" style="background:${c.group.color}">${svg(c.group.icon)}</span>`}
       <span class="txt"><span class="t">${esc(m.name)}</span>${m.desc ? `<span class="s">${esc(m.desc.slice(0, 90))}${m.desc.length > 90 ? '…' : ''}</span>` : ''}</span>`;
     li.querySelector('input').addEventListener('click', e => { e.stopPropagation(); toggleCollected(m.key, e); });
     li.addEventListener('click', () => openMarker(m.key));
@@ -328,11 +377,14 @@ function openMarker(key, fly = true) {
         <span class="badge">${esc(c.name)}</span>
         <span class="badge exact">📍 exact game position</span>
         ${c.collectible ? `<span class="badge">${setDone}/${c.size || c.n} in set</span>` : ''}
+        ${(m.status || []).map(t => `<span class="badge">${esc(t)}</span>`).join('')}
       </div>
     </div>
+    ${photoBlock(m)}
     ${m.desc ? `<div class="hint">${esc(m.desc)}</div>` : ''}
     <dl class="kv">
       <dt>Category</dt><dd><button class="link" id="d-cat">${esc(c.name)} (${c.n})</button></dd>
+      ${m.area ? `<dt>Area</dt><dd>${esc(m.area)}</dd>` : ''}
       <dt>Coordinates</dt><dd class="mono">X ${Math.round(m.x)} · Y ${Math.round(m.y)} · Z ${m.z}</dd>
       ${c.guide ? `<dt>Guide</dt><dd><a href="${esc(c.guide.url)}" target="_blank" rel="noopener nofollow">${esc(c.guide.author || 'source')}</a></dd>` : ''}
     </dl>
@@ -345,8 +397,9 @@ function openMarker(key, fly = true) {
       <button class="btn" id="d-next">Next in set ›</button>
       <a class="btn wide" target="_blank" rel="noopener" href="${issueURL('Correction: ' + m.name, `Marker key: ${m.key}\nCategory: ${c.name}\n\nWhat is wrong / what you saw in-game:\n`)}">⚑ Report a problem</a>
     </div>
-    <div class="src">Exact in-game position from <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a> data on the <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a> map (CC BY 4.0).</div>`;
+    <div class="src">${m.lid ? `Landmark from <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTA VI Landmarks Data</a> (CC BY 4.0), gtadb.org and contributors.` : `Exact in-game position from <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a> data on the <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a> map (CC BY 4.0).`}</div>`;
   $('#d-col').onclick = e => { toggleCollected(key, e); openMarker(key, false); };
+  $('#d-photo') && ($('#d-photo').onclick = e => { if (!e.target.closest('a')) lightbox($('#d-photo').dataset.k); });
   $('#d-zoom').onclick = () => map.flyTo(toLL(m.x, m.y), 6.5, { duration: REDUCED ? 0 : 1 });
   $('#d-link').onclick = () => { navigator.clipboard?.writeText(location.href.split('#')[0] + '#m=' + key); toast('Link copied'); };
   $('#d-cat').onclick = () => { for (const k in S.cats) S.cats[k] = k === c.id; save(); refresh(); fitCats([c]); };
@@ -440,7 +493,7 @@ function openCustom(id) {
 
 /* ---------- search ---------- */
 let INDEX;
-function buildIndex() { INDEX = M.map(m => norm(m.name + ' ' + C[m.c].name + ' ' + C[m.c].group.name + ' ' + (m.named ? m.desc : ''))); }
+function buildIndex() { INDEX = M.map(m => norm(m.name + ' ' + C[m.c].name + ' ' + C[m.c].group.name + ' ' + (m.named ? m.desc : '') + ' ' + (m.area || ''))); }
 function search(q) {
   const terms = norm(q).split(/\s+/).filter(Boolean); if (!terms.length) return { cats: [], marks: [] };
   const cats = C.filter(c => terms.every(t => norm(c.name + ' ' + c.group.name).includes(t))).sort((a, b) => b.n - a.n).slice(0, 5);
@@ -594,6 +647,7 @@ function aboutDialog() {
     <p>A free, open-source, <b>unofficial</b> fan map for Grand Theft Auto VI. No ads, no tracking, no accounts.</p>
     <h3>Credits</h3>
     <ul><li><b>Map tiles:</b> "GTA VI Map Tiles (CC BY 4.0) — <a href="https://map.gtadb.org" target="_blank" rel="noopener">https://map.gtadb.org</a>", gtadb.org and all contributors. Licence: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Changes: re-hosted unmodified; markers drawn on top. The game world depicted is © Rockstar Games; this non-commercial fan use follows <a href="https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz" target="_blank" rel="noopener">Rockstar's policy on posting copyrighted material</a>.</li>
+    <li><b>Landmarks & photos:</b> "GTA VI Landmarks Data (CC BY 4.0) — <a href="https://map.gtadb.org" target="_blank" rel="noopener">https://map.gtadb.org</a>", gtadb.org and all contributors. Changes: in-game photos resized and re-encoded; real-life photos not used. Photos shown on other markers are of the nearest landmark and are labelled with the distance.</li>
     <li><b>Location data:</b> <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a> by jeanropke. Its author permits reuse of the collected data, subject to the rights of the game's owners. Some categories credit community guides, shown on each marker.</li>
     <li><b>This site's code</b> is original (MIT). Markers use exact in-game world coordinates, the same system as the gtadb tiles.</li></ul>
     <h3>Not affiliated</h3>

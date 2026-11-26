@@ -11,6 +11,10 @@ image was derived; markers are drawn on top. The game world depicted is (c) Rock
 follows Rockstar's policy on posting copyrighted material:
 https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz. Removal requests are honoured immediately.
 
+## Landmarks and photos
+"GTA VI Landmarks Data (CC BY 4.0) — https://map.gtadb.org", gtadb.org and all contributors. Changes: converted to
+compact JSON; in-game photos resized and re-encoded as WebP. gtadb's real-life photos are deliberately not used.
+
 ## Location data
 Location data comes from GTAVIMap (https://jeanropke.github.io/GTAVIMap/), whose author states the data may be
 reused, subject to the rights of the game's owners. It is credited on the site. GTAVIMap's source code, images
