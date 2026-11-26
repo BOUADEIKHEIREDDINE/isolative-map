@@ -360,3 +360,33 @@ dialog::backdrop{background:#02080dcc;backdrop-filter:blur(4px)}
 .mm-show:hover{border-color:#ffb02e;background:#ffb02e22}
 dialog:has(.mm-grid){max-width:min(900px,96vw)}
 @media (max-width:900px){ .money-btn .lbl{display:none} .money-btn{padding:0 6px} }
+
+/* ---------- floating money button ---------- */
+.money-fab{position:absolute;z-index:780;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;
+  padding:8px 18px 8px 8px;border:0;border-radius:999px;cursor:pointer;color:#2a1a00;text-align:left;
+  background:linear-gradient(135deg,#fff1a8 0%,#ffd24a 30%,#ffb02e 65%,#ff8a1f 100%);
+  box-shadow:0 10px 34px #ffb02e88,0 0 0 3px #ffffff55,inset 0 2px 0 #fffc;animation:fabIn .8s var(--spring) .6s both, fabBob 3s ease-in-out 1.6s infinite;overflow:hidden}
+.money-fab::after{content:"";position:absolute;top:0;left:-50%;width:35%;height:100%;background:linear-gradient(100deg,transparent,#ffffffcc,transparent);animation:shine 2.6s ease-in-out infinite}
+.money-fab:hover{filter:brightness(1.06);box-shadow:0 14px 44px #ffb02eaa,0 0 0 4px #ffffff88,inset 0 2px 0 #fffc}
+.money-fab:active{transform:translateX(-50%) scale(.96)}
+.fab-glow{position:absolute;inset:-6px;border-radius:999px;border:3px solid #ffd24a;animation:fabPing 2s ease-out infinite;pointer-events:none}
+.fab-coin{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:24px;font-weight:900;color:#ffd24a;background:#2a1a00;
+  box-shadow:inset 0 0 0 3px #ffd24a,0 4px 10px #0005;animation:flip 3s ease-in-out infinite}
+.fab-text{display:flex;flex-direction:column;line-height:1.15}
+.fab-text b{font-size:18px;font-weight:900;letter-spacing:.01em}
+.fab-text small{font-size:11.5px;font-weight:700;opacity:.75}
+.fab-arrow{font-size:28px;font-weight:900;margin-left:2px;transition:transform .2s var(--spring)}
+.money-fab:hover .fab-arrow{transform:translateX(4px)}
+@keyframes fabIn{from{opacity:0;transform:translate(-50%,-30px) scale(.7)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes fabBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+@keyframes fabPing{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.18,1.5)}}
+.drawer-open .money-fab{left:calc(50% - 200px + 180px)}
+@media (max-width:900px){
+  .money-fab{top:auto;bottom:64px;left:50%;padding:6px 16px 6px 6px;white-space:nowrap}
+  .money-btn{display:none}
+  .fab-coin{width:38px;height:38px;font-size:20px}
+  .fab-text b{font-size:16px}
+  .fab-text small{display:none}
+  .drawer-open .money-fab{display:none}
+}
+@media (prefers-reduced-motion:reduce){ .money-fab,.fab-glow,.fab-coin,.money-fab::after{animation:none!important} }

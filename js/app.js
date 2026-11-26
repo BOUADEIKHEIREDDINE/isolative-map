@@ -626,6 +626,7 @@ function bind() {
   $('#btn-about').onclick = aboutDialog;
   $('#btn-stats').onclick = statsDialog;
   $('#btn-money').onclick = moneyDialog;
+  $('#fab-money').onclick = moneyDialog;
   $('#btn-sidebar').onclick = () => $('#sidebar').classList.toggle('open');
   document.addEventListener('keydown', e => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
