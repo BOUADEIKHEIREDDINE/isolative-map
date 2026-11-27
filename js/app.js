@@ -330,7 +330,7 @@ function refresh() {
   visibleList = M.filter(passes);
   layer.setData(visibleList);
   $('#vis-count').textContent = `· ${fmt(visibleList.length)} shown`;
-  renderCategories(); renderResults(); renderProgress();
+  renderCategories(); renderResults(); renderProgress(); renderModes();
 }
 
 /* ---------- drawer ---------- */
@@ -516,6 +516,48 @@ function initSearch() {
   };
 }
 
+/* ---------- the two main views: Money makers + Easter eggs ---------- */
+function modeEntries(mode) {
+  if (mode === 'money') return MONEY.map(e => ({ id: e.id, label: e.title, emoji: e.emoji, cats: moneyCats(e) })).filter(e => e.cats.length);
+  const gi = G.findIndex(g => g.id === 'easter_eggs');
+  return C.filter(c => c.g === gi).sort((a, b) => b.n - a.n).map(c => ({ id: c.id, label: c.name, cats: [c] }));
+}
+const modeCats = mode => modeEntries(mode).flatMap(e => e.cats);
+function activeMode() {
+  const on = C.filter(c => S.cats[c.id]); if (!on.length) return null;
+  for (const mode of ['money', 'eggs']) { const ids = new Set(modeCats(mode).map(c => c.id)); if (on.every(c => ids.has(c.id))) return mode; }
+  return null;
+}
+function setMode(mode) {
+  if (activeMode() === mode) { S.cats = defaultCats(); save(); refresh(); map.flyToBounds(LAND, { duration: REDUCED ? 0 : .9 }); return; }
+  const cats = modeCats(mode);
+  for (const k in S.cats) S.cats[k] = false;
+  cats.forEach(c => S.cats[c.id] = true);
+  S.status = 'all'; save(); syncControls(); refresh(); fitCats(cats);
+  if (MOBILE()) closeSidebar();
+}
+function renderModes() {
+  const mode = activeMode(), sum = m => fmt(modeCats(m).reduce((a, c) => a + c.n, 0));
+  $('#mode-money-sub').textContent = `${sum('money')} spots · vaults, safes, jewelry, ATMs`;
+  $('#mode-eggs-sub').textContent = `${sum('eggs')} spots · UFOs, Skunk Ape, portals, bunkers`;
+  for (const m of ['money', 'eggs']) { const b = $('#mode-' + m); b.classList.toggle('on', mode === m); b.setAttribute('aria-pressed', mode === m); }
+  const box = $('#mode-chips'); box.hidden = !mode; if (!mode) return;
+  const ents = modeEntries(mode), allOn = ents.every(e => e.cats.every(c => S.cats[c.id]));
+  box.innerHTML = `<button type="button" class="mchip ${allOn ? 'on' : ''}" data-i="all">All</button>` +
+    ents.map((e, i) => { const on = !allOn && e.cats.every(c => S.cats[c.id]); return `<button type="button" class="mchip ${on ? 'on' : ''}" data-i="${i}">${e.emoji ? e.emoji + ' ' : ''}${esc(e.label)}</button>`; }).join('') +
+    (mode === 'money' ? `<button type="button" class="mchip guide" data-i="guide">ⓘ Guide</button>` : '');
+  box.querySelectorAll('.mchip').forEach(b => b.onclick = () => {
+    if (b.dataset.i === 'guide') return moneyDialog();
+    const pick = b.dataset.i === 'all' ? ents : [ents[+b.dataset.i]], cats = pick.flatMap(e => e.cats);
+    for (const k in S.cats) S.cats[k] = false; cats.forEach(c => S.cats[c.id] = true);
+    save(); refresh(); fitCats(cats);
+  });
+}
+function showAdvanced(on) {
+  $('#advanced').hidden = !on; $('#btn-more').setAttribute('aria-expanded', on);
+  $('#sidebar').classList.toggle('adv-open', on);
+}
+
 /* ---------- money makers ---------- */
 // Curated from the dataset's own categories and notes. No payout figures are invented: the data has none.
 const MONEY = [
@@ -650,7 +692,10 @@ function bind() {
   $('#btn-settings').onclick = settingsDialog;
   $('#btn-about').onclick = aboutDialog;
   $('#btn-stats').onclick = statsDialog;
-  $('#btn-money').onclick = moneyDialog;
+  $('#mode-money').onclick = () => setMode('money');
+  $('#mode-eggs').onclick = () => setMode('eggs');
+  $('#btn-more').onclick = () => showAdvanced(true);
+  $('#adv-back').onclick = () => showAdvanced(false);
   $('#btn-sidebar').onclick = () => MOBILE() ? $('#sidebar').classList.toggle('open') : document.body.classList.toggle('panel-hidden');
   document.addEventListener('keydown', e => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
