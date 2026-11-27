@@ -18,7 +18,6 @@ illegal operations, races, shops, and ~10,000 vehicle spawns across 32 classes.
   stats dashboard, confetti and a trophy on set completion, export/import backup.
 - "In view" list that follows the map, hover tooltips, previous/next-in-set navigation (←/→).
 - Live in-game X/Y coordinates under the cursor; each marker shows its X/Y/Z.
-- Photos on markers (own or nearest landmark, with distance), lightbox, thumbnails in tooltips and lists.
 - Money Makers guide (vaults, safes, jewelry stores, towable ATMs, robberies, treasure, criminal work).
 - Map styles (Day / Dusk / Night / Vintage / Mono), minimap, personal markers, deep links (`#m=<key>`), mobile layout.
 
@@ -29,9 +28,8 @@ illegal operations, races, shops, and ~10,000 vehicle spawns across 32 classes.
 - **Location data:** [GTAVIMap](https://jeanropke.github.io/GTAVIMap/) by jeanropke. Its author permits reuse of
   the collected data, subject to the rights of the game's owners. Imported by `tools/data/import_gtavimap.py`.
   The code of that site is **not** used; this project's code is original.
-- **Landmarks & photos:** "GTA VI Landmarks Data (CC BY 4.0) — https://map.gtadb.org", gtadb.org and all contributors:
-  4,362 landmarks and 2,602 in-game photos (resized to WebP in `photos/`; real-life photos not used). Every marker
-  shows its own photo or the nearest landmark photo within 150 m, labelled with the distance.
+- **Landmarks:** "GTA VI Landmarks Data (CC BY 4.0) — https://map.gtadb.org", gtadb.org and all contributors:
+  4,362 named landmarks (photos not used).
   Imported by `tools/data/import_gtadb_landmarks.py`.
 - All three use **in-game world coordinates**, so markers line up exactly with no calibration.
 
