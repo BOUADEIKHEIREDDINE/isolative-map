@@ -537,6 +537,7 @@ function setMode(mode) {
   if (MOBILE()) closeSidebar();
 }
 function renderModes() {
+  if (!$('#mode-chips')) return;
   const mode = activeMode(), sum = m => fmt(modeCats(m).reduce((a, c) => a + c.n, 0));
   $('#mode-money-sub').textContent = `${sum('money')} spots · vaults, safes, jewelry, ATMs`;
   $('#mode-eggs-sub').textContent = `${sum('eggs')} spots · UFOs, Skunk Ape, portals, bunkers`;
@@ -692,10 +693,11 @@ function bind() {
   $('#btn-settings').onclick = settingsDialog;
   $('#btn-about').onclick = aboutDialog;
   $('#btn-stats').onclick = statsDialog;
-  $('#mode-money').onclick = () => setMode('money');
-  $('#mode-eggs').onclick = () => setMode('eggs');
-  $('#btn-more').onclick = () => showAdvanced(true);
-  $('#adv-back').onclick = () => showAdvanced(false);
+  const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = fn; };
+  on('#mode-money', () => setMode('money'));
+  on('#mode-eggs', () => setMode('eggs'));
+  on('#btn-more', () => showAdvanced(true));
+  on('#adv-back', () => showAdvanced(false));
   $('#btn-sidebar').onclick = () => MOBILE() ? $('#sidebar').classList.toggle('open') : document.body.classList.toggle('panel-hidden');
   document.addEventListener('keydown', e => {
     const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
@@ -715,12 +717,18 @@ function bind() {
 function fromHash() { const k = location.hash.match(/m=([\w-]+)/); if (k && BYKEY.has(k[1])) { openMarker(k[1]); return true; } return false; }
 
 (async () => {
+  // A browser can keep an older cached index.html next to this newer script. Fetch a fresh page once instead of failing.
+  if (!document.getElementById('mode-money')) {
+    if (!sessionStorage.getItem('imap.reloaded')) { sessionStorage.setItem('imap.reloaded', '1'); location.replace(location.pathname + '?fresh=' + Date.now() + location.hash); return; }
+  } else sessionStorage.removeItem('imap.reloaded');
   try { await load(); }
   catch (e) { $('.splash-sub').textContent = 'Could not load map data: ' + e.message; return; }
-  initMap(); bind(); syncControls(); initSearch();
-  splash(80);
-  buildIndex();
-  refresh(); drawCustom();
+  try {
+    initMap(); bind(); syncControls(); initSearch();
+    splash(80);
+    buildIndex();
+    refresh(); drawCustom();
+  } catch (e) { console.error(e); document.body.classList.remove('booting'); if (!map) return; }
   await new Promise(r => { map.eachLayer(l => l instanceof L.TileLayer && l.once('load', r)); setTimeout(r, 2500); });
   splash(100);
   await sleep(REDUCED ? 0 : 200);
