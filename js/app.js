@@ -70,8 +70,10 @@ async function load() {
     return o;
   });
   addLandmarks(lm);
+  GUIDES = await fetch('data/guides.json?v=14').then(r => r.ok ? r.json() : null).catch(() => null);
   C.forEach((c, i) => { c.i = i; c.group = G[c.g]; c.markers = []; });
   M.forEach(m => C[m.c].markers.push(m));
+  buildDetailIndex();
   if (!S.cats || typeof S.cats !== 'object') S.cats = defaultCats();
   for (const c of C) if (!(c.id in S.cats)) S.cats[c.id] = !!c.group.on;
 }
@@ -93,6 +95,70 @@ function addLandmarks(lm) {
       area, real, status: tags.filter(t => t in LM_STATUS).map(t => LM_STATUS[t]), lid: id };
     M.push(o); BYKEY.set(o.key, o);
   }
+}
+/* ---------- category guides (data/guides.json) ---------- */
+let GUIDES = null;
+function guideBlock(m) {
+  if (!GUIDES) return '';
+  const c = C[m.c], g = GUIDES.cats[c.id] || GUIDES.groups[c.group.veh ? 'veh' : c.group.id]; if (!g) return '';
+  const src = (g.src || []).map(k => GUIDES.src[k]).filter(Boolean);
+  return `<h4 class="dsec">Guide</h4><div class="guide"><p>${esc(g.p)}</p>
+    ${g.tips && g.tips.length ? `<ul>${g.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+    ${g.warn ? `<p class="warn">⚠ ${esc(g.warn)}</p>` : ''}
+    ${src.length ? `<div class="gsrc">Community sources: ${src.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener nofollow">${esc(n)}</a>`).join(' · ')}</div>` : ''}</div>`;
+}
+
+/* ---------- computed details for every site ---------- */
+// Everything here is derived from the two datasets (positions, gtadb landmark names/areas), so it holds for every marker.
+const GRID = 500; let LMG = new Map(), MG = new Map();
+function gridAdd(g, o) { const k = Math.floor(o.x / GRID) + ',' + Math.floor(o.y / GRID); (g.get(k) || g.set(k, []).get(k)).push(o); }
+function gridNear(g, m, r, test) {   // all items within r metres, nearest first
+  const R = Math.ceil(r / GRID), cx = Math.floor(m.x / GRID), cy = Math.floor(m.y / GRID), out = [];
+  for (let i = -R; i <= R; i++) for (let j = -R; j <= R; j++) for (const o of g.get((cx + i) + ',' + (cy + j)) || []) {
+    if (o === m || (test && !test(o))) continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d <= r) out.push({ o, d });
+  }
+  return out.sort((a, b) => a.d - b.d);
+}
+function buildDetailIndex() {
+  LMG = new Map(); MG = new Map();
+  const freq = {}; for (const m of M) if (m.lid) freq[m.name] = (freq[m.name] || 0) + 1;
+  for (const m of M) { if (m.lid) { m.unique = freq[m.name] <= 2 && !/^Unnamed|·/.test(m.name); gridAdd(LMG, m); } gridAdd(MG, m); }
+  for (const m of M) m.where = m.lid ? (m.area || '') : areaOf(m);
+}
+function areaOf(m) {   // weighted vote of the closest gtadb landmarks that carry an area name
+  const near = gridNear(LMG, m, 1500, o => o.area).slice(0, 7); if (!near.length) return '';
+  const score = {}; for (const { o, d } of near) score[o.area] = (score[o.area] || 0) + 1 / (60 + d);
+  return Object.entries(score).sort((a, b) => b[1] - a[1])[0][0];
+}
+const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+const dirTo = (from, to) => COMPASS[Math.round(((Math.atan2(to.x - from.x, to.y - from.y) * 180 / Math.PI) + 360) % 360 / 45) % 8];
+const dist = d => d < 1000 ? Math.round(d / 10) * 10 + ' m' : (d / 1000).toFixed(1) + ' km';
+const SERVICES = [['gas_stations', '⛽', 'Gas'], ['native_world_atms', '💵', 'ATM'], ['native_pay_n_spray', '🎨', "Pay 'n' Spray"], ['native_mod_shops', '🔧', 'Mod shop'],
+  ['native_gun_stores', '🔫', 'Gun store'], ['native_region_pawn_shops', '💍', 'Pawn shop'], ['garages', '🅿️', 'Garage']];
+function nearestIn(catId, m, skipDone) {
+  const c = C.find(x => x.id === catId); if (!c) return null; let best = null, bd = Infinity;
+  for (const o of c.markers) { if (o === m || (skipDone && isDone(o))) continue; const d = Math.hypot(o.x - m.x, o.y - m.y); if (d < bd) { bd = d; best = o; } }
+  return best && { o: best, d: bd };
+}
+const jump = (o, label) => `<button type="button" class="link" data-jump="${esc(o.key)}">${label}</button>`;
+function detailsBlock(m) {
+  const c = C[m.c], rows = [];
+  if (m.where) rows.push(['Area', esc(m.where)]);
+  const lm = gridNear(LMG, m, 900, o => o.unique)[0];
+  if (lm && lm.o !== m) rows.push(['Near', `${lm.d < 25 ? 'At ' : dist(lm.d) + ' ' + dirTo(lm.o, m) + ' of '}${jump(lm.o, esc(lm.o.name))}${lm.o.real ? `<small class="sub">Based on ${esc(lm.o.real.split(',')[0])}</small>` : ''}`]);
+  if (m.z) rows.push(['Elevation', m.z < -1 ? `Underwater, about ${Math.round(-m.z)} m deep` : `${Math.round(m.z)} m above sea level`]);
+  if (c.markers.length > 1) {
+    const other = nearestIn(c.id, m, c.collectible);
+    if (other) rows.push([c.collectible ? 'Next in set' : 'Closest other', `${jump(other.o, esc(other.o.name))} <small class="sub">${dist(other.d)} ${dirTo(m, other.o)}${c.collectible ? ' · not yet collected' : ''}</small>`]);
+    if (c.group.veh) rows.push(['Spawns', `1 of ${fmt(c.n)} places this vehicle can appear`]);
+  }
+  const near = gridNear(MG, m, 250, o => o.c !== m.c && !C[o.c].group.veh && !C[o.c].group.lm), cnt = {};
+  for (const { o } of near) { const n = C[o.c].name; cnt[n] = (cnt[n] || 0) + 1; }
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  if (top.length) rows.push(['Within 250 m', top.map(([n, k]) => `${k > 1 ? k + ' × ' : ''}${esc(n)}`).join(' · ')]);
+  const svc = SERVICES.map(([id, ic, lab]) => { const r = nearestIn(id, m); return r && r.d > 0 && r.d < 3000 ? `${jump(r.o, ic + ' ' + lab)} <small class="sub">${dist(r.d)}</small>` : ''; }).filter(Boolean);
+  if (svc.length) rows.push(['Closest services', `<span class="svc">${svc.join('')}</span>`]);
+  return rows.length ? `<h4 class="dsec">About this spot</h4><dl class="kv">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : '';
 }
 const defaultCats = () => Object.fromEntries(C.map(c => [c.id, !!c.group.on]));
 const isDone = m => !!S.collected[m.key];
@@ -307,7 +373,7 @@ function renderResults() {
     li.className = (isDone(m) ? 'done ' : '') + (openKey === m.key ? 'sel' : '');
     li.innerHTML = `<input type="checkbox" class="tick" ${isDone(m) ? 'checked' : ''} aria-label="Collected">
       <span class="ico" style="background:${c.group.color}">${svg(c.group.icon)}</span>
-      <span class="txt"><span class="t">${esc(m.name)}</span>${m.desc ? `<span class="s">${esc(m.desc.slice(0, 90))}${m.desc.length > 90 ? '…' : ''}</span>` : ''}</span>`;
+      <span class="txt"><span class="t">${esc(m.name)}</span>${(() => { const t = m.desc && m.desc !== c.note ? m.desc : (m.where ? '📍 ' + m.where : m.desc); return t ? `<span class="s">${esc(t.slice(0, 90))}${t.length > 90 ? '…' : ''}</span>` : ''; })()}</span>`;
     li.querySelector('input').addEventListener('click', e => { e.stopPropagation(); toggleCollected(m.key, e); });
     li.addEventListener('click', () => openMarker(m.key));
     li.addEventListener('mouseenter', () => layer.setHot(m));
@@ -353,13 +419,14 @@ function openMarker(key, fly = true) {
         ${(m.status || []).map(t => `<span class="badge">${esc(t)}</span>`).join('')}
       </div>
     </div>
-    ${m.desc ? `<div class="hint">${esc(m.desc)}</div>` : ''}
+    ${m.desc && m.desc !== c.note ? `<div class="hint">${esc(m.desc)}</div>` : ''}
+    ${guideBlock(m) || (m.desc ? `<div class="hint">${esc(m.desc)}</div>` : '')}
     <dl class="kv">
       <dt>Category</dt><dd><button class="link" id="d-cat">${esc(c.name)} (${c.n})</button></dd>
-      ${m.area ? `<dt>Area</dt><dd>${esc(m.area)}</dd>` : ''}
       <dt>Coordinates</dt><dd class="mono">X ${Math.round(m.x)} · Y ${Math.round(m.y)} · Z ${m.z}</dd>
       ${c.guide ? `<dt>Guide</dt><dd><a href="${esc(c.guide.url)}" target="_blank" rel="noopener nofollow">${esc(c.guide.author || 'source')}</a></dd>` : ''}
     </dl>
+    ${detailsBlock(m)}
     ${c.collectible ? `<div class="setbar"><span>Set progress</span><div class="bar"><i style="width:${setDone / (c.size || c.n) * 100}%;background:${g.color}"></i></div></div>` : ''}
     <div class="actions">
       <button class="btn wide ${isDone(m) ? 'ok' : 'primary'}" id="d-col">${isDone(m) ? '✔ Collected' : 'Mark as collected'}</button>
@@ -370,6 +437,7 @@ function openMarker(key, fly = true) {
       <a class="btn wide" target="_blank" rel="noopener" href="${issueURL('Correction: ' + m.name, `Marker key: ${m.key}\nCategory: ${c.name}\n\nWhat is wrong / what you saw in-game:\n`)}">⚑ Report a problem</a>
     </div>
     <div class="src">${m.lid ? `Landmark from <a href="https://map.gtadb.org" target="_blank" rel="noopener">GTA VI Landmarks Data</a> (CC BY 4.0), gtadb.org and contributors.` : `Exact in-game position from <a href="https://jeanropke.github.io/GTAVIMap/" target="_blank" rel="noopener">GTAVIMap</a> data on the <a href="https://map.gtadb.org" target="_blank" rel="noopener">gtadb.org</a> map (CC BY 4.0).`}</div>`;
+  body.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => openMarker(b.dataset.jump));
   $('#d-col').onclick = e => { toggleCollected(key, e); openMarker(key, false); };
   $('#d-zoom').onclick = () => map.flyTo(toLL(m.x, m.y), 6.5, { duration: REDUCED ? 0 : 1 });
   $('#d-link').onclick = () => { navigator.clipboard?.writeText(location.href.split('#')[0] + '#m=' + key); toast('Link copied'); };

@@ -1,0 +1,189 @@
+{
+  "_about": "Category guide notes for Isolative Map. Written in our own words. 'data' facts come from the map's own dataset; 'reported' facts come from the community guides listed in src and can change as players confirm them.",
+  "src": {
+    "beebom": ["Beebom: GTA 6 easter eggs", "https://beebom.com/gta-6-easter-eggs/"],
+    "dread": ["Dread Central: the Skunk Ape mystery", "https://www.dreadcentral.com/news/598338/gta-vi-has-a-full-blown-bigfoot-horror-mystery-hidden-in-its-swamps/"],
+    "wikimissions": ["GTA Wiki: missions in GTA VI", "https://gta.wiki/w/Missions_in_GTA_VI"],
+    "cardswiki": ["GTA Wiki: collectible card sets", "https://gta.wiki/w/Collectible_Card_Sets"],
+    "cardsmeta": ["MetaForge: all card sets", "https://metaforge.app/gta-6/gta-6-collectible-cards-all-sets"],
+    "treasure": ["games.gg: treasure and shipwreck dive sites", "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-treasure-locations-shipwreck-dive-sites/"],
+    "gmtreks": ["GMTreks: collectibles overview", "https://gmtreks.com/gta6/page/01M7Q14Z47TMRMR101MF07KYYA"],
+    "waink": ["Bloxodes: WAiNK locations", "https://bloxodes.com/wiki/gta-6/waink-locations"],
+    "stunts": ["Bloxodes: stunt jumps", "https://bloxodes.com/wiki/gta-6/stunt-jumps"],
+    "meditation": ["Beebom: meditation spots", "https://beebom.com/gta-6-meditation-spots-locations/"],
+    "books": ["Push Square: book swap locations", "https://www.pushsquare.com/guides/gta-6-book-swap-locations"],
+    "reading": ["Bloxodes: magazines, books and comics", "https://bloxodes.com/wiki/gta-6/magazines-books-and-comics"],
+    "jewelry": ["games.gg: jewelry stores", "https://games.gg/grand-theft-auto-vi/guides/grand-theft-auto-6-jewelry-stores-guide-locations-codes/"],
+    "robberies": ["GTABase: money making guide", "https://www.gtabase.com/articles/gta-6/how-to-make-money-in-gta-6-full-money-making-guide"],
+    "safes": ["Beebom: how to get safe codes", "https://beebom.com/gta-6-safe-codes/"],
+    "gangs": ["Gfinity: contacts and associates", "https://www.gfinityesports.com/article/all-contacts-associates-in-gta-6-complete-ally-guide"],
+    "san4san": ["GTA Wiki: San4San", "https://gta.wiki/w/San4San"],
+    "fishing": ["Shacknews: how to go fishing", "https://www.shacknews.com/article/151389/how-to-go-fishing-gta6"],
+    "meteor": ["GTABase map: meteorites", "https://www.gtabase.com/gta-6/map/?feature=meteorite"],
+    "murals": ["Shacknews: street artists and murals", "https://www.shacknews.com/article/150515/grand-theft-auto-6-street-artist-murals"]
+  },
+  "groups": {
+    "collectible_cards": {
+      "p": "Trading cards hidden around Leonida: 18 sets and 480 cards in the game data. Every pin is one card, and the set name tells you which album it belongs to.",
+      "tips": ["Community guides report that 15 complete sets are needed for the 100% checklist.", "Cards are reported to sell at pawn shops (roughly $20 to $1,000+ by rarity), and selling a card does not remove it from your collection.", "Use \"Next in set\" below to hop to the closest card you haven't marked yet."],
+      "src": ["cardswiki", "cardsmeta"]
+    },
+    "waink_locations": {
+      "p": "Places to scan with the WAiNK app on your phone. The game data has five sets here: Landmarks (31), Curiosities (35), Sculptures (23), No Flusher Tags (15) and Peewees Billboards (4).",
+      "tips": ["Community guides report that 100 scans are needed for the 100% checklist and the WAiNK trophy.", "Stand close and point the phone at the subject. Some only register from street level.", "1010 Murals and street art are tracked separately and do not count as WAiNK scans."],
+      "src": ["waink"]
+    },
+    "stunts": {
+      "p": "Four kinds of stunt in the game data: 130 stunt jumps, 202 under-the-bridge flights, 40 knife flights and 25 base jumps (397 in total).",
+      "tips": ["Community guides report that any 300 of the 397 count toward 100%, so you can skip the hardest ones.", "Stunt jumps want speed and a straight run-up. Motorbikes and sports cars are the easiest.", "Under-the-bridge and knife flights are done in a plane or helicopter. Fly level and slow down before tight gaps."],
+      "src": ["stunts"]
+    },
+    "illegal_operations": {
+      "p": "Criminal crews and the turf they run. Each pin is a place tied to that crew's jobs and operations.",
+      "tips": ["Which jobs are open can depend on story progress.", "Expect armed resistance near these spots, especially at night."],
+      "src": ["gangs"]
+    },
+    "veh": {
+      "p": "A place where this vehicle model can spawn in the world. It is not guaranteed to be there every visit: traffic, time of day and story progress all change what appears.",
+      "tips": ["Scan a parked vehicle with WAiNK to see whether it is locked and what it needs.", "If it isn't there, leave the area and come back. Spawns refresh once the spot is out of view.", "\"Closest other\" below jumps to the next place the same model can appear."]
+    },
+    "landmarks": {
+      "p": "A named place from the gtadb.org landmark database. Many buildings in Leonida are modeled on real places in Florida, and the real-world counterpart is shown when it is known.",
+      "tips": ["Badges such as \"enterable\" or \"demolished in game\" come from the gtadb contributors."]
+    }
+  },
+  "cats": {
+    "native_vice_city_portal": {
+      "p": "A chain of switches across Leonida that leads to a portal into a retro, 2002-style Vice City.",
+      "tips": ["Reported: visit each power station, operate its switch or lever and note the written clue. The clues spell out a Vice City cheat-style string.", "Reported finale: Badger R&D radio tower on Key Lento. Rewards are a Tommy Vercetti-style Hawaiian shirt and a motorcycle."],
+      "warn": "Single-source report. Steps may differ in your game.",
+      "src": ["beebom"]
+    },
+    "native_ufo_abduction": {
+      "p": "A UFO abduction in rural Kelly County at night. It starts a multi-part alien questline.",
+      "tips": ["Reported: be on the road near the Starlet Motel at night. Timing matters, so wait around if nothing happens.", "Reported later stage: an underground facility south of Hamlet.", "Reported rewards: permanent health, stamina and focus boosts, plus a trophy."],
+      "warn": "Mostly single-source. Treat the exact trigger as unconfirmed.",
+      "src": ["beebom"]
+    },
+    "native_skunk_ape_mystery": {
+      "p": "Leonida's Bigfoot (the Skunk Ape, called Mister Mangrove in game) and a cryptid hunter named Kirk who wants proof.",
+      "tips": ["Reported sightings: south-east of Cottonmouth Lake and south of Watson Bay, in the Grassrivers wetlands.", "Skunk Ape posters around Leonida carry Kirk's number. Call him to start his missions (Skunk Apeology 101, Search for Tree Effigies, Advanced Skunk Apeonomics).", "Reported reward: up to about $10,000 depending on your final choice, and a unique rifle."],
+      "src": ["beebom", "dread", "wikimissions"]
+    },
+    "native_crab_research_station": {
+      "p": "An abandoned crab research lab in the Grassrivers swamp (Pelican Valley) with something very large living in the water. A nod to 1980s monster-crab films.",
+      "tips": ["The game data says the boathouse code is inside the lab's safe. Start at the Research Station, then follow the trail to the Boathouse.", "Reported: the lab computer password is carved into the wrecked cabin nearby.", "Reported rewards: cash from the safe, a loot bag at the boathouse and a unique SMG."],
+      "warn": "Codes are reported by one guide and not confirmed here, so read them in game.",
+      "src": ["beebom"]
+    },
+    "native_presidential_bunkers": {
+      "p": "A conspiracy chain of hidden bunkers that leads to a secret government site.",
+      "tips": ["Reported: keypad codes are found on site (one is written on a tree). Each bunker points to the next.", "Reported finale: an underground black site in North Mariana County, with military-grade rewards."],
+      "warn": "Single-source report. Details unconfirmed.",
+      "src": ["beebom"]
+    },
+    "native_marbelle_hotel": {
+      "p": "A fog-bound haunted hotel just south of Crosstown, Vice City, with a horror-game atmosphere.",
+      "tips": ["The game data says to go round the back of the hotel and follow the red numbers as you explore.", "Reported: the fog clears once you move far enough away. Rewards reported include a rare card, a luxury watch and some cash."],
+      "src": ["beebom"]
+    },
+    "native_freddie_bunker": {
+      "p": "A survivalist compound with a hidden way in.",
+      "tips": ["The game data says that on your first visit you should look for the tunnel under the shipping container on the east side.", "A story mission named \"Retest Freddie's Defenses\" is listed for this character. Reported reward: cash and a unique vehicle."],
+      "src": ["beebom", "wikimissions"]
+    },
+    "native_arthur_morgan_hat": {
+      "p": "A cowboy hat for sale at a Port Gellhorn yard sale, a nod to Red Dead Redemption 2.",
+      "tips": ["Go during the day. Look for a blue house with a fenced yard and a white couch near Orchard Avenue.", "Reported: it costs about $35. It's a purchase, not a free pickup."],
+      "src": ["beebom"]
+    },
+    "native_moreau_mysteries": {
+      "p": "A mystery around the Moreau area. Read the in-game note on each pin for the next clue.",
+      "warn": "Community guides don't agree on this one yet. We only list what the game data says.",
+      "src": []
+    },
+    "native_kentons_treasures": {
+      "p": "Sunken treasure from Kenton's shipwreck dive sites. Use the metal detector or diving gear around each wreck.",
+      "tips": ["Reported: diving unlocks through the story mission Island Dreams.", "Reported: you don't have to sell the treasure for the set to count, but selling is a strong early source of money.", "Check Elevation below: deep pins need a proper dive."],
+      "warn": "Guides disagree on the total number of treasures.",
+      "src": ["treasure", "gmtreks"]
+    },
+    "native_meteorites": {
+      "p": "Meteorite fragments. The game data has 5. Most are reported around Key Lento, with one near Ambrosia.",
+      "tips": ["Look for a small glowing or smoking crater. They are easy to miss in daylight."],
+      "src": ["meteor"]
+    },
+    "native_luxury_watches": {
+      "p": "Collectible luxury watches, often found at gang hideouts and operations.",
+      "tips": ["Reported cheat rewards: 10 watches unlock a cheat that moves time forward, and 20 unlock one that pauses the time of day.", "Expect a fight: they are usually guarded."],
+      "src": ["gmtreks"]
+    },
+    "native_meditations": {
+      "p": "Quiet spots where you can sit and meditate. The game data has 10 locations.",
+      "tips": ["Reported: most spots can be done once as Jason and once as Lucia, and the last location unlocks after the others.", "Reported: there's a trophy for finishing them all."],
+      "warn": "Guides disagree on how many meditations count toward 100%.",
+      "src": ["meditation"]
+    },
+    "native_book_swaps": {
+      "p": "Little free-library boxes. Swap books here to collect adventure novels. The game data has 7.",
+      "tips": ["Reported: these count toward the Magazines, Books & Comics total for 100%."],
+      "src": ["books", "reading"]
+    },
+    "native_reading_collectibles": {
+      "p": "Magazines, books and comics lying around Leonida.",
+      "tips": ["Reported: 30 reading items (book swaps included) are needed for the 100% checklist."],
+      "src": ["reading"]
+    },
+    "native_tattoo_magazines": { "p": "Tattoo magazines. Picking one up adds new designs at tattoo parlors.", "src": ["gmtreks"] },
+    "native_style_magazines": { "p": "Style magazines. Each one unlocks new clothing styles to buy.", "src": ["gmtreks"] },
+    "native_1010_murals": {
+      "p": "Murals by the street artist 1010. A Snapmatic challenge asks you to find them and photograph them from the hinted spots.",
+      "tips": ["Stand where the hint photo was taken and take a picture with the phone camera.", "Rockstar is reported to have worked with real street artists on Vice City's murals."],
+      "src": ["murals"]
+    },
+    "native_ahol_street_art": { "p": "AHOL street art pieces (\"Geographies of Trash\"). Find and photograph each piece.", "tips": ["Tracked separately from WAiNK scans."], "src": ["waink"] },
+    "native_underwater_discoveries": { "p": "Things to find on the sea floor. Check Elevation to see how deep each one is before you dive.", "src": ["treasure"] },
+    "native_unique_playlists": { "p": "Spots that unlock unique radio playlists." },
+    "native_fishing_hotspots": {
+      "p": "Good fishing spots.",
+      "tips": ["Reported: fishing is open from the start of the game and is catch-and-release.", "Reported side quest: Cal's \"Catch A Bigger Fish\" starts at Gambit Bay, Mariana County."],
+      "src": ["fishing"]
+    },
+    "native_keypad_safes": {
+      "p": "Keypad safes in buildings around Leonida (374 in the game data). Inside you can find cash, cards, jewelry and other loot.",
+      "tips": ["Many safes have no fixed code in the game files. Others use a code you must find in game: on a note, from staff or nearby.", "Reported: some safes can also be blown open with explosives.", "Loot other than cash usually has to be sold to a fence."],
+      "warn": "Guides disagree on how codes are found, so treat any code online as a hint, not a fact.",
+      "src": ["safes", "robberies"]
+    },
+    "big_banks": {
+      "p": "Big banks with a vault set up in the game files. These are the biggest single scores on the map.",
+      "tips": ["Reported: vault robberies open up later in the story.", "Plan your getaway first: check the Closest services below for the nearest Pay 'n' Spray."],
+      "warn": "Guides disagree on how the vaults are opened.",
+      "src": ["robberies"]
+    },
+    "native_high_end_jewelry_stores": {
+      "p": "High-end jewelry stores: the better smash-and-grab targets.",
+      "tips": ["Reported: jewelry robberies unlock after Yasmani's jewelry jobs (chapter 3).", "Reported: loot both the display cases and the back-room safe. Payouts are around $10k to $25k per store.", "Sell the jewelry at a pawn shop or fence afterwards."],
+      "src": ["jewelry", "robberies"]
+    },
+    "native_low_end_jewelry_stores": { "p": "Smaller jewelry stores. Lower payouts but less heat than the high-end ones.", "tips": ["Reported: these unlock with the same Yasmani jobs as the high-end stores."], "src": ["jewelry"] },
+    "native_jewelry_stores_unclassified": { "p": "Jewelry stores the game data doesn't label as high-end or low-end.", "src": ["jewelry"] },
+    "atm_towables": {
+      "p": "ATMs that the game's story map marks as towable. Hook one up and drag it away to crack it somewhere quiet.",
+      "tips": ["You'll want a tow truck or a pickup with a winch. Check the Closest services below for a garage to stage from."],
+      "warn": "How towing works isn't covered by community guides yet. This comes from the game data only."
+    },
+    "native_region_pawn_shops": { "p": "Pawn shops. Reported as places to sell cards, jewelry and other loot (and to rob).", "src": ["cardsmeta", "jewelry"] },
+    "native_region_convenience_stores": { "p": "Convenience stores. Classic quick-cash robbery targets.", "tips": ["The game data notes that not every location is confirmed robbable."], "src": ["robberies"] },
+    "native_region_liquor_stores": { "p": "Liquor stores. Quick-cash robbery targets.", "tips": ["The game data notes that not every location is confirmed robbable."], "src": ["robberies"] },
+    "native_operation_kingfishers": { "p": "The Kingfishers: a swamp crew from the Grassrivers who know the waterways and use them to smuggle into south Leonida.", "tips": ["Bring a boat or airboat: much of their turf is only reachable by water."], "src": ["gangs"] },
+    "native_operation_kolt_associates": { "p": "Kolt & Associates: a violent meth, extortion and racketeering crew reported to be based out of Port Gellhorn.", "src": ["gangs"] },
+    "native_operation_san4san": { "p": "San4San: a Haitian street gang and one of the most established crews in Vice City.", "src": ["san4san"] },
+    "top_fun_drones": { "p": "Drone race and challenge checkpoints for Top Fun Drones." },
+    "native_pay_n_spray": { "p": "Pay 'n' Spray: drive in to change your vehicle's color and lose the police." },
+    "native_mod_shops": { "p": "Mod shops: upgrade and customize vehicles." },
+    "native_gun_stores": { "p": "Gun stores: buy weapons, ammo and attachments." },
+    "purchasable_garages": { "p": "A garage with a for-sale sign. Buy it to store more vehicles. Access can depend on story progress." },
+    "gas_stations": { "p": "Gas station. Refuel here, and many also have a store inside." }
+  }
+}
